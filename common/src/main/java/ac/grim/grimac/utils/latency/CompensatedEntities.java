@@ -213,11 +213,46 @@ public class CompensatedEntities {
             packetEntity = new PacketEntityGuardian(player, uuid, entityType, position.x, position.y, position.z, false); // can still be an Elder Guardian in 1.8-1.10.2 from entity metadata updates
         } else if (EntityTypes.ELDER_GUARDIAN.equals(entityType)) {
             packetEntity = new PacketEntityGuardian(player, uuid, entityType, position.x, position.y, position.z, true);
+        } else if (EntityTypes.ENDER_PEARL.equals(entityType)) {
+            packetEntity = new PacketEntityPearl(player, uuid, entityType, position.getX(), position.getY(), position.getZ(), data);
         } else {
             packetEntity = new PacketEntity(player, uuid, entityType, position.getX(), position.getY(), position.getZ());
         }
 
         entityMap.put(entityID, packetEntity);
+    }
+
+    public PacketEntityPearl getTeleportEntity(Vector3d pos, long teleportTick) {
+        PacketEntityPearl closest = null;
+        double best = Double.MAX_VALUE;
+
+        for (PacketEntity entity : entityMap.values()) {
+            if (!(entity instanceof PacketEntityPearl pearl)) continue;
+            if (pearl.ownerId != player.entityID) continue;
+
+            int elapsed = (int) (teleportTick - pearl.syncTick);
+
+            double pearlBest = Double.MAX_VALUE;
+
+            for (int t = Math.max(0, elapsed - 1); t <= elapsed + 1; t++) {
+                Vector3d e = pearl.extrapolate(player, t);
+                double dx = e.getX() - pos.getX();
+                double dy = e.getY() - pos.getY();
+                double dz = e.getZ() - pos.getZ();
+                double d = Math.sqrt(dx * dx + dz * dz);
+
+                if (d < pearlBest) {
+                    pearlBest = d;
+                }
+            }
+
+            if (pearlBest < best) {
+                best = pearlBest;
+                closest = pearl;
+            }
+        }
+
+        return best <= player.getMovementThreshold() ? closest : null;
     }
 
     public PacketEntity getEntity(int entityID) {

@@ -736,8 +736,8 @@ public class GrimPlayer implements GrimUser {
 
             final int transactionId = lastTransactionReceived.get();
 
-            getSetbackTeleportUtil().onTransactionReceived(transactionId);
             uncertaintyHandler.onTransactionReceived(transactionId);
+            getSetbackTeleportUtil().onTransactionReceived(transactionId);
 
             // A transaction means a new tick, so handle any block interactions
             CheckManagerListener.handleQueuedPlaces(this, false, 0, 0, System.currentTimeMillis());

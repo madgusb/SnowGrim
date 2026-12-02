@@ -9,6 +9,7 @@ import ac.grim.grimac.utils.anticheat.LogUtil;
 import ac.grim.grimac.utils.data.TrackerData;
 import ac.grim.grimac.utils.data.packetentity.PacketEntity;
 import ac.grim.grimac.utils.data.packetentity.PacketEntityHook;
+import ac.grim.grimac.utils.data.packetentity.PacketEntityPearl;
 import ac.grim.grimac.utils.data.packetentity.PacketEntityTrackXRot;
 import ac.grim.grimac.utils.viaversion.ViaVersionUtil;
 import com.github.retrooper.packetevents.PacketEvents;
@@ -25,29 +26,8 @@ import com.github.retrooper.packetevents.protocol.player.InteractionHand;
 import com.github.retrooper.packetevents.protocol.player.UserProfile;
 import com.github.retrooper.packetevents.protocol.potion.PotionType;
 import com.github.retrooper.packetevents.util.Vector3d;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerAttachEntity;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerDestroyEntities;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityEffect;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityEquipment;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityMetadata;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityPositionSync;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityRelativeMove;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityRelativeMoveAndRotation;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityRotation;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityStatus;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityTeleport;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPlayerInfo;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPlayerInfoRemove;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPlayerInfoUpdate;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerRemoveEntityEffect;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetPassengers;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetSlot;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSpawnEntity;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSpawnLivingEntity;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSpawnPainting;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSpawnPlayer;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerUpdateAttributes;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerWindowItems;
+import com.github.retrooper.packetevents.wrapper.play.server.*;
+import lombok.Getter;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -57,6 +37,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class PacketEntityReplication extends Check implements PacketCheck {
 
     private final AtomicBoolean hasSentPreWavePacket = new AtomicBoolean(true);
+    @Getter
+    private static long serverTick = 0;
 
     // Let's imagine the player is on a boat.
     // The player breaks this boat
@@ -114,6 +96,16 @@ public class PacketEntityReplication extends Check implements PacketCheck {
         } else if (event.getPacketType() == PacketType.Play.Server.SPAWN_ENTITY) {
             WrapperPlayServerSpawnEntity packetOutEntity = new WrapperPlayServerSpawnEntity(event);
             addEntity(packetOutEntity.getEntityId(), packetOutEntity.getUUID().orElse(null), packetOutEntity.getEntityType(), packetOutEntity.getPosition(), packetOutEntity.getYaw(), packetOutEntity.getPitch(), null, packetOutEntity.getData());
+
+            if (packetOutEntity.getEntityType() == EntityTypes.ENDER_PEARL) {
+                final int id = packetOutEntity.getEntityId();
+                final long tick = serverTick;
+                packetOutEntity.getVelocity().ifPresent(v ->
+                        player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
+                            if (player.compensatedEntities.getEntity(id) instanceof PacketEntityPearl p)
+                                p.syncVelocity(v.getX(), v.getY(), v.getZ(), tick);
+                        }));
+            }
         } else if (event.getPacketType() == PacketType.Play.Server.SPAWN_PLAYER) {
             WrapperPlayServerSpawnPlayer packetOutEntity = new WrapperPlayServerSpawnPlayer(event);
             addEntity(packetOutEntity.getEntityId(), packetOutEntity.getUUID(), EntityTypes.PLAYER, packetOutEntity.getPosition(), packetOutEntity.getYaw(), packetOutEntity.getPitch(), packetOutEntity.getEntityMetadata(), 0);
@@ -141,6 +133,15 @@ public class PacketEntityReplication extends Check implements PacketCheck {
         } else if (event.getPacketType() == PacketType.Play.Server.ENTITY_ROTATION) { // Affects interpolation
             WrapperPlayServerEntityRotation move = new WrapperPlayServerEntityRotation(event);
             handleMoveEntity(event, move.getEntityId(), 0, 0, 0, move.getYaw() * 0.7111111F, move.getPitch() * 0.7111111F, true, false);
+        } else if (event.getPacketType() == PacketType.Play.Server.ENTITY_VELOCITY) {
+            WrapperPlayServerEntityVelocity vel = new WrapperPlayServerEntityVelocity(event);
+            Vector3d v = vel.getVelocity();
+            final int id = vel.getEntityId();
+            final long tick = serverTick;
+            player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
+                if (player.compensatedEntities.getEntity(id) instanceof PacketEntityPearl p)
+                    p.syncVelocity(v.getX(), v.getY(), v.getZ(), tick);
+            });
         } else if (event.getPacketType() == PacketType.Play.Server.ENTITY_METADATA) {
             WrapperPlayServerEntityMetadata entityMetadata = new WrapperPlayServerEntityMetadata(event);
             updateMetadataStates(entityMetadata);
@@ -514,6 +515,7 @@ public class PacketEntityReplication extends Check implements PacketCheck {
             data.setLastTransactionHung(player.lastTransactionSent.get());
         }
 
+        final long tick = serverTick;
         int lastTrans = player.lastTransactionSent.get();
 
         player.latencyUtils.addRealTimeTask(lastTrans, () -> {
@@ -522,6 +524,9 @@ public class PacketEntityReplication extends Check implements PacketCheck {
             if (entity instanceof PacketEntityTrackXRot xRotEntity && yaw != null) {
                 xRotEntity.packetYaw = yaw;
                 xRotEntity.steps = entity.isBoat ? 10 : 3;
+            }
+            if (entity instanceof PacketEntityPearl p && hasPos) {
+                p.syncPosition(isRelative, deltaX, deltaY, deltaZ, tick);
             }
 
             entity.onFirstTransaction(isRelative, hasPos, deltaX, deltaY, deltaZ, player);
@@ -562,8 +567,8 @@ public class PacketEntityReplication extends Check implements PacketCheck {
 
     public void tickStartTick() {
         hasSentPreWavePacket.set(false);
+        serverTick++;
     }
-
     @Override
     public void onReload(ConfigManager config) {
         maxFireworkBoostPing = config.getIntElse("max-ping-firework-boost", 1000);

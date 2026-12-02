@@ -90,26 +90,16 @@ public class PacketServerTeleport extends PacketListenerAbstract {
                 }
             }
 
-            boolean skipAirStuckCheck = false;
-            if (relativeX || relativeY || relativeZ) {
-                skipAirStuckCheck = true;
-            } else {
-                boolean calculatedOnGround = MovementTicker.isOnGround(
-                        player,
-                        pos.x, pos.y, pos.z
-                );
-
-                final boolean isHardTeleport = player.getChunk(pos.x, pos.z) == null;
-                player.uncertaintyHandler.onTeleport(pos, isHardTeleport, !isHardTeleport ? calculatedOnGround : null);
-            }
-
+            final boolean relative = relativeX || relativeY || relativeZ;
             boolean calculatedOnGround = MovementTicker.isOnGround(
                     player,
                     pos.x, pos.y, pos.z
             );
 
             final boolean isHardTeleport = player.getChunk(pos.x, pos.z) == null;
-            player.uncertaintyHandler.onTeleport(pos, isHardTeleport, !isHardTeleport ? calculatedOnGround : null);
+            if (!relative) {
+                player.uncertaintyHandler.onTeleport(pos, isHardTeleport, !isHardTeleport ? calculatedOnGround : null);
+            }
 
             if (STUPID_TELEPORT_SYSTEM && player.inVehicle()) {
                 boolean relativeDeltaX = teleport.isRelativeFlag(RelativeFlag.DELTA_X),
@@ -150,7 +140,7 @@ public class PacketServerTeleport extends PacketListenerAbstract {
                 pos = pos.withY(pos.getY() - 1.62);
 
             Location target = new Location(null, pos.getX(), pos.getY(), pos.getZ());
-            player.getSetbackTeleportUtil().addSentTeleport(target, teleport.getDeltaMovement(), lastTransactionSent, teleport.getRelativeFlags(), true, teleport.getTeleportId(), skipAirStuckCheck);
+            player.getSetbackTeleportUtil().addSentTeleport(target, teleport.getDeltaMovement(), lastTransactionSent, teleport.getRelativeFlags(), true, teleport.getTeleportId());
         }
 
         if (event.getPacketType() == PacketType.Play.Server.PLAYER_ROTATION) {
