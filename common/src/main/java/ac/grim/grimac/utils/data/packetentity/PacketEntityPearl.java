@@ -85,7 +85,7 @@ public class PacketEntityPearl extends PacketEntity {
         return best;
     }
 
-    // вода определяется в позиции начала тика, как в ThrowableEntity.tick()
+    // вода определяется в позиции начала тика, как в ThrowableEntity.tick() из кода майнкрафт
     private boolean inWater(GrimPlayer player, double x, double y, double z) {
         int bx = GrimMath.floor(x), by = GrimMath.floor(y), bz = GrimMath.floor(z);
 
