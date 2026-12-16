@@ -499,7 +499,7 @@ public class MovementTicker {
 
     public static boolean isOnGround(GrimPlayer player, double x, double y, double z) {
         SimpleCollisionBox box = GetBoundingBox.getCollisionBoxForPlayer(player, x, y, z);
-        return !Collisions.isEmpty(player, box.copy().offset(0, player.getMovementThreshold(), 0));
+        return !Collisions.isEmpty(player, box.copy().expand(0, player.getMovementThreshold(), 0));
     }
 
 
