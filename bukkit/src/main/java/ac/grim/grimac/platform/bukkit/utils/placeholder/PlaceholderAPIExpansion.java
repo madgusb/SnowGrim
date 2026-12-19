@@ -16,6 +16,8 @@ import java.util.function.Function;
 
 public class PlaceholderAPIExpansion extends PlaceholderExpansion {
 
+    private static final String PUNISHED_PREFIX = "punished_";
+
     @Override
     public @NotNull String getIdentifier() {
         return "snowgrim";
@@ -39,18 +41,29 @@ public class PlaceholderAPIExpansion extends PlaceholderExpansion {
     public @NotNull List<String> getPlaceholders() {
         Set<String> staticReplacements = GrimAPI.INSTANCE.getExternalAPI().getStaticReplacements().keySet();
         Set<String> variableReplacements = GrimAPI.INSTANCE.getExternalAPI().getVariableReplacements().keySet();
-        ArrayList<String> placeholders = new ArrayList<>(staticReplacements.size() + variableReplacements.size());
+        ArrayList<String> placeholders = new ArrayList<>(staticReplacements.size() + variableReplacements.size() + 1);
         for (String s : staticReplacements) {
             placeholders.add(s.equals("%grim_version%") ? s : "%grim_" + s.replaceAll("%", "") + "%");
         }
         for (String s : variableReplacements) {
             placeholders.add(s.equals("%player%") ? "%grim_player%" : "%grim_player_" + s.replaceAll("%", "") + "%");
         }
+        placeholders.add("%snowgrim_punished_<name>%");
         return placeholders;
     }
 
     @Override
     public String onRequest(OfflinePlayer offlinePlayer, @NotNull String params) {
+        if (params.regionMatches(true, 0, PUNISHED_PREFIX, 0, PUNISHED_PREFIX.length())) {
+            String name = params.substring(PUNISHED_PREFIX.length());
+            if (name.isEmpty()) return "false";
+
+            GrimPlayer player = GrimAPI.INSTANCE.getPlayerDataManager().getPlayer(name);
+            if (player == null) return "false";
+
+            return String.valueOf(player.punishEngine.isProcessing());
+        }
+
         for (Map.Entry<String, String> entry : GrimAPI.INSTANCE.getExternalAPI().getStaticReplacements().entrySet()) {
             String key = entry.getKey().equals("%grim_version%")
                     ? "version"

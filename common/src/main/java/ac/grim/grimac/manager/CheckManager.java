@@ -11,6 +11,8 @@ import ac.grim.grimac.checks.impl.aim.processor.AimProcessor;
 import ac.grim.grimac.checks.impl.aim.snap.AimSnapLook;
 import ac.grim.grimac.checks.impl.airstuck.AirStuck;
 import ac.grim.grimac.checks.impl.aura.AuraA;
+import ac.grim.grimac.checks.impl.autoclicker.AutoClickerA;
+import ac.grim.grimac.checks.impl.autoclicker.AutoClickerB;
 import ac.grim.grimac.checks.impl.badpackets.*;
 import ac.grim.grimac.checks.impl.breaking.*;
 import ac.grim.grimac.checks.impl.chat.ChatA;
@@ -164,7 +166,7 @@ public class CheckManager {
                 .put(CrashH.class, new CrashH(player))
                 .put(CrashI.class, new CrashI(player))
                 //.put(AutoClickerA.class,new AutoClickerA(player))
-                //.put(AutoclickerB.class,new AutoclickerB(player))
+                //.put(AutoClickerB.class,new AutoClickerB(player))
                 //.put(AimE.class, new AimE(player))
                 //.put(ElytraJ.class, new ElytraJ(player))
                 //.put(ElytraQ.class, new ElytraQ(player))

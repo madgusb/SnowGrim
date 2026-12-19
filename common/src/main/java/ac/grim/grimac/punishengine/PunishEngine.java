@@ -111,8 +111,8 @@ public class PunishEngine {
                 }
             }
 
-            System.out.println("Buffer size: " + buffer.size());
-            System.out.println("Packets size: " + packets.size());
+            //System.out.println("Buffer size: " + buffer.size());
+            //System.out.println("Packets size: " + packets.size());
 
         } catch (IOException exception) {
             exception.printStackTrace();

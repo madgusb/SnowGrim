@@ -15,7 +15,7 @@ public class SprintG extends Check implements PostPredictionCheck {
 
     @Override
     public void onPredictionComplete(final PredictionComplete predictionComplete) {
-        if (player.wasTouchingWater && (player.wasWasTouchingWater || player.getClientVersion() == ClientVersion.V_1_21_4)
+        if (!player.isFlying && player.wasTouchingWater && (player.wasWasTouchingWater || player.getClientVersion() == ClientVersion.V_1_21_4)
                 && !player.wasEyeInWater && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_13)
                 && player.wasLastPredictionCompleteChecked && predictionComplete.isChecked()) {
             if (player.isSprinting && !player.isSwimming) {

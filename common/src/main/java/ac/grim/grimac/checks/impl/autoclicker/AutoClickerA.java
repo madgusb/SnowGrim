@@ -1,52 +1,44 @@
 package ac.grim.grimac.checks.impl.autoclicker;
 
-import ac.grim.grimac.api.config.ConfigManager;
 import ac.grim.grimac.checks.Check;
 import ac.grim.grimac.checks.CheckData;
 import ac.grim.grimac.checks.type.PacketCheck;
 import ac.grim.grimac.player.GrimPlayer;
-import ac.grim.grimac.utils.math.GrimMath;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
-import com.google.common.collect.Lists;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Deque;
-
-@CheckData(name = "AutoclickerA")
+@CheckData(name = "AutoClickerA", experimental = true)
 public class AutoClickerA extends Check implements PacketCheck {
+    public static final long MAX_DIFF = 1_000_000L;
 
-    private final Deque<Long> samples;
-    private long lastSwing;
-    private double limitcps;
+    private Long lastClick = null;
 
     public AutoClickerA(@NotNull GrimPlayer player) {
         super(player);
-        this.samples = Lists.newLinkedList();
-        this.lastSwing = 0L;
     }
+
     @Override
     public void onPacketReceive(PacketReceiveEvent event) {
-        if (isAnimation(event.getPacketType()) && !isExemptClick()) {
-            final long now = System.currentTimeMillis();
-            final long delay = now - this.lastSwing;
-            this.samples.add(delay);
-            if (this.samples.size() == 20) {
-                final double cps = GrimMath.getCps(this.samples);
-                if (cps > limitcps && cps > 5.0) {
-                    flagAndAlert("cps=" + cps);
+        if (event.getPacketType() != PacketType.Play.Client.CLICK_WINDOW) return;
+
+        final long now = System.nanoTime();
+
+        if (lastClick != null) {
+            long diff = now - lastClick;
+
+            if (diff < MAX_DIFF) {
+                if (flagAndAlert(String.format("diff=%.3fms",
+                        diff / 1_000_000.0))) {
+                    // Cancel the packet
+                    if (shouldModifyPackets()) {
+                        event.setCancelled(true);
+                        player.onPacketCancel();
+                    }
                 }
-                this.samples.clear();
             }
-            this.lastSwing = now;
         }
+
+        lastClick = now;
     }
-
-
-    @Override
-    public void onReload(ConfigManager config) {
-        limitcps = config.getDoubleElse(getConfigName() + ".max-cps", 450);
-    }
-
-
 }
