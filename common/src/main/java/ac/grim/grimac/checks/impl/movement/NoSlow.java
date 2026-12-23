@@ -37,7 +37,7 @@ public class NoSlow extends Check implements PostPredictionCheck {
 
             if (bestOffset > offsetToFlag) {
                 if (flaggedLastTick) {
-                    flagAndAlertWithSetback();
+                    flagAndAlertWithSetback(String.format("%.6f", bestOffset));
                 }
                 flaggedLastTick = true;
             } else {

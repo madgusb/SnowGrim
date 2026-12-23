@@ -315,7 +315,11 @@ public class MovementCheckRunner extends Check implements PositionCheck {
         }
 
         player.wasClimbing = player.isClimbing;
-        player.isClimbing = Collisions.onClimbable(player, player.lastX, player.lastY, player.lastZ);
+        if (!player.isFlying) {
+            player.isClimbing = Collisions.onClimbable(player, player.lastX, player.lastY, player.lastZ);
+        } else {
+            player.isClimbing = false;
+        }
 
         player.clientControlledVerticalCollision = Math.abs(player.y % (1 / 64D)) < 0.00001;
 
