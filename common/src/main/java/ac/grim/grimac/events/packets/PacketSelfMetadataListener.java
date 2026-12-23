@@ -9,9 +9,12 @@ import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.entity.data.EntityData;
+import com.github.retrooper.packetevents.protocol.item.ItemStack;
+import com.github.retrooper.packetevents.protocol.item.type.ItemTypes;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.player.InteractionHand;
+import com.github.retrooper.packetevents.protocol.world.states.defaulttags.ItemTags;
 import com.github.retrooper.packetevents.util.Vector3d;
 import com.github.retrooper.packetevents.util.Vector3i;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityAnimation;
@@ -201,12 +204,17 @@ public class PacketSelfMetadataListener extends PacketListenerAbstract {
                                 // Vanilla update order: Receive this -> process new interacts
                                 // Grim update order: Process new interacts -> receive this
                                 if (player.packetStateData.slowedByUsingItemTransaction < markedTransaction) {
-                                    PacketPlayerDigging.handleUseItem(player, isOffhand ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
-                                    // The above line is a hack to fake activate use item
-                                    player.packetStateData.setSlowedByUsingItem(isActive);
+                                    InteractionHand hand = isOffhand ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+                                    PacketPlayerDigging.handleUseItem(player, hand);
 
-                                    if (isActive) {
-                                        player.packetStateData.itemInUseHand = isOffhand ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+                                    ItemStack item = player.inventory.getItemInHand(hand);
+                                    if (player.getClientVersion().isOlderThan(ClientVersion.V_1_21_11) || !ItemTags.SPEARS.contains(item.getType())) {
+                                        // The above line is a hack to fake activate use item
+                                        player.packetStateData.setSlowedByUsingItem(isActive);
+
+                                        if (isActive) {
+                                            player.packetStateData.itemInUseHand = hand;
+                                        }
                                     }
                                 }
                             });
