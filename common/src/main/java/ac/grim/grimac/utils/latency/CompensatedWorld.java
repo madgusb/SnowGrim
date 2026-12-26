@@ -2,6 +2,8 @@ package ac.grim.grimac.utils.latency;
 
 import ac.grim.grimac.GrimAPI;
 import ac.grim.grimac.player.GrimPlayer;
+import ac.grim.grimac.predictionengine.UncertaintyHandler;
+import ac.grim.grimac.predictionengine.movementtick.MovementTicker;
 import ac.grim.grimac.utils.change.BlockModification;
 import ac.grim.grimac.utils.chunks.Column;
 import ac.grim.grimac.utils.collisions.CollisionData;
@@ -134,16 +136,20 @@ public class CompensatedWorld {
 
     private void applyBlockChanges(List<Vector3i> toApplyBlocks) {
         player.sendTransaction();
-        player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> toApplyBlocks.forEach(vector3i -> {
-            BlockPrediction predictionData = originalServerBlocks.get(vector3i.getSerializedPosition());
+        player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
+            toApplyBlocks.forEach(vector3i -> {
+                BlockPrediction predictionData = originalServerBlocks.get(vector3i.getSerializedPosition());
 
-            // We are the last to care about this prediction, remove it to stop memory leak
-            // Block changes are allowed to execute out of order, because it actually doesn't matter
-            if (predictionData != null && predictionData.getForBlockUpdate() == toApplyBlocks) {
-                originalServerBlocks.remove(vector3i.getSerializedPosition());
-                handleAck(vector3i, predictionData.getOriginalBlockId(), predictionData.getPlayerPosition());
-            }
-        }));
+                // We are the last to care about this prediction, remove it to stop memory leak
+                // Block changes are allowed to execute out of order, because it actually doesn't matter
+                if (predictionData != null && predictionData.getForBlockUpdate() == toApplyBlocks) {
+                    originalServerBlocks.remove(vector3i.getSerializedPosition());
+                    handleAck(vector3i, predictionData.getOriginalBlockId(), predictionData.getPlayerPosition());
+                }
+            });
+
+            player.updateGround();
+        });
     }
 
     private void handleAck(Vector3i vector3i, int originalBlockId, Vector3d playerPosition) {
@@ -636,9 +642,31 @@ public class CompensatedWorld {
         return chunks.containsKey(chunkPosition);
     }
 
+    public Column getChunk() {
+        return getChunk(player.x, player.z);
+    }
+
+    public UncertaintyHandler.ChunkPosition getChunkPosition() {
+        return getChunkPosition(player.x, player.z);
+    }
+
+    public Column getChunk(double x, double z) {
+        final UncertaintyHandler.ChunkPosition position = getChunkPosition(x, z);
+        return getChunk(position.chunkX(), position.chunkZ());
+    }
+
+    public UncertaintyHandler.ChunkPosition getChunkPosition(double x, double z) {
+        int chunkX = (int) Math.floor(x) >> 4;
+        int chunkZ = (int) Math.floor(z) >> 4;
+        return new UncertaintyHandler.ChunkPosition(chunkX, chunkZ);
+    }
+
     public void addToCache(Column chunk, int chunkX, int chunkZ) {
         long chunkPosition = chunkPositionToLong(chunkX, chunkZ);
-        player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> chunks.put(chunkPosition, chunk));
+        player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
+            chunks.put(chunkPosition, chunk);
+            player.updateGround();
+        });
     }
 
     public StateType getBlockType(double x, double y, double z) {

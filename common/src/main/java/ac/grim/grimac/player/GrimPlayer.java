@@ -18,6 +18,7 @@ import ac.grim.grimac.platform.api.player.PlatformPlayer;
 import ac.grim.grimac.predictionengine.MovementCheckRunner;
 import ac.grim.grimac.predictionengine.PointThreeEstimator;
 import ac.grim.grimac.predictionengine.UncertaintyHandler;
+import ac.grim.grimac.predictionengine.movementtick.MovementTicker;
 import ac.grim.grimac.punishengine.PunishEngine;
 import ac.grim.grimac.utils.anticheat.LogUtil;
 import ac.grim.grimac.utils.anticheat.MessageUtil;
@@ -166,7 +167,7 @@ public class GrimPlayer implements GrimUser {
     public float lastPitch;
     public boolean onGround;
     public boolean lastOnGround;
-    public boolean calculatedOnGround;
+    public GroundState calculatedOnGround = GroundState.CHUNK_UNLOADED;
     public boolean isSneaking;
     public boolean wasSneaking;
     public boolean isSprinting;
@@ -384,23 +385,8 @@ public class GrimPlayer implements GrimUser {
 //        });
     }
 
-    public Column getChunk() {
-        return getChunk(x, z);
-    }
-
-    public UncertaintyHandler.ChunkPosition getChunkPosition() {
-        return getChunkPosition(x, z);
-    }
-
-    public Column getChunk(double x, double z) {
-        final UncertaintyHandler.ChunkPosition position = getChunkPosition(x, z);
-        return compensatedWorld.getChunk(position.chunkX(), position.chunkZ());
-    }
-
-    public UncertaintyHandler.ChunkPosition getChunkPosition(double x, double z) {
-        int chunkX = (int) Math.floor(x) >> 4;
-        int chunkZ = (int) Math.floor(z) >> 4;
-        return new UncertaintyHandler.ChunkPosition(chunkX, chunkZ);
+    public void updateGround() {
+        calculatedOnGround = MovementTicker.isOnGround(this);
     }
 
     public boolean isCritReady() {

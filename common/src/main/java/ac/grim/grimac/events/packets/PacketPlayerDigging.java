@@ -240,6 +240,7 @@ public class PacketPlayerDigging extends PacketListenerAbstract {
                     player.packetStateData.setSlowedByUsingItem(false);
                 }
             }
+            player.packetStateData.wasSlotSelected = player.packetStateData.lastSlotSelected;
             player.packetStateData.lastSlotSelected = slot;
         }
 

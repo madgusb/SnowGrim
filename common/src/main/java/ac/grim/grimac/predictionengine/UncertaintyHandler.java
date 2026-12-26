@@ -60,9 +60,6 @@ public class UncertaintyHandler {
     public boolean lastMovementWasZeroPointZeroThree = false;
     public boolean lastMovementWasUnknown003VectorReset = false;
     public boolean wasZeroPointThreeVertically = false;
-    public boolean isChunkLoaded;
-    public Boolean calculatedOnGround;
-    private Vector3d hardTeleportPos;
     public final EvictingQueue<Integer> collidingEntities = new EvictingQueue<>(3);
     public final EvictingQueue<Integer> riptideEntities = new EvictingQueue<>(3);
     public final List<Integer> fishingRodPulls = new ArrayList<>();
@@ -91,7 +88,7 @@ public class UncertaintyHandler {
     private SimpleCollisionBox pendingPull;
     private SimpleCollisionBox sentPull;
     public SimpleCollisionBox boatCollisionBox;
-    private int pendingPullTransaction = -1, pendingTeleportTransaction = -1, pendingChunkTransaction = -1;
+    private int pendingPullTransaction = -1;
     private boolean transactionConfirmed;
 
     public double fishingRodOffset = Double.MAX_VALUE;
@@ -261,27 +258,6 @@ public class UncertaintyHandler {
         if (pendingPullTransaction != -1 && transactionId >= pendingPullTransaction) {
             transactionConfirmed = true;
         }
-        if (pendingTeleportTransaction != -1 && transactionId >= pendingTeleportTransaction) {
-            if (hardTeleportPos != null) {
-                isChunkLoaded = false;
-            }
-            if (calculatedOnGround != null) {
-                player.calculatedOnGround = calculatedOnGround;
-                calculatedOnGround = null;
-            }
-            pendingTeleportTransaction = -1;
-        }
-        if (pendingChunkTransaction != -1 && transactionId >= pendingChunkTransaction) {
-            pendingChunkTransaction = -1;
-            if (hardTeleportPos != null) {
-                player.calculatedOnGround = MovementTicker.isOnGround(
-                        player,
-                        hardTeleportPos.x, hardTeleportPos.y, hardTeleportPos.z
-                );
-            }
-            hardTeleportPos = null;
-            isChunkLoaded = true;
-        }
     }
 
     public record ChunkPosition(int chunkX, int chunkZ) {
@@ -289,32 +265,6 @@ public class UncertaintyHandler {
         public boolean equals(@NotNull ChunkPosition position) {
             return position.chunkX == chunkX && position.chunkZ == chunkZ;
         }
-    }
-
-    public ChunkPosition getHardChunk() {
-        return hardTeleportPos != null ? player.getChunkPosition(hardTeleportPos.x, hardTeleportPos.z) : null;
-    }
-
-    public void onTeleport(final Vector3d pos, boolean hard, Boolean calculatedOnGround) {
-        if (calculatedOnGround != null) this.calculatedOnGround = calculatedOnGround;
-        player.sendTransaction();
-        pendingTeleportTransaction = player.lastTransactionSent.get();
-        if (hard) hardTeleportPos = pos;
-    }
-
-    public void cancelHardTeleport() {
-        pendingTeleportTransaction = -1;
-        hardTeleportPos = null;
-        isChunkLoaded = true;
-    }
-
-    public boolean hasHardTeleport() {
-        return hardTeleportPos != null;
-    }
-
-    public void onHardChunkLoad() {
-        player.sendTransaction();
-        pendingChunkTransaction = player.lastTransactionSent.get();
     }
 
     public void endOfTickPendingPull() {

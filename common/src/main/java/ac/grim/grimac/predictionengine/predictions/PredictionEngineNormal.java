@@ -81,7 +81,8 @@ public class PredictionEngineNormal extends PredictionEngine {
         }
 
         player.wasClimbing = player.isClimbing;
-        player.isClimbing = Collisions.onClimbable(player, player.x, player.y, player.z);
+        player.isClimbing = !player.isFlying
+                && Collisions.onClimbable(player, player.x, player.y, player.z);
 
         // Force 1.13.2 and below players to have something to collide with horizontally to climb
         if (player.lastWasClimbing == 0 && (player.pointThreeEstimator.isNearClimbable() || player.isClimbing) && (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_14)
@@ -99,7 +100,7 @@ public class PredictionEngineNormal extends PredictionEngine {
 
     @Override
     public Vector3dm handleOnClimbable(Vector3dm vector, GrimPlayer player) {
-        if (player.isClimbing) {
+        if (Collisions.onClimbable(player, player.lastX, player.lastY, player.lastZ)) {
             // Reset fall distance when climbing
             player.fallDistance = 0;
 

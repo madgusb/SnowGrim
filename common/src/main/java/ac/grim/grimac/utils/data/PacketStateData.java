@@ -14,7 +14,7 @@ public class PacketStateData {
     public PacketReceiveEvent lastPacket = null;
     public boolean cancelDuplicatePacket, lastPacketWasOnePointSeventeenDuplicate = false;
     public boolean lastTransactionPacketWasValid = false;
-    public int lastSlotSelected;
+    public int lastSlotSelected, wasSlotSelected;
     public InteractionHand itemInUseHand = InteractionHand.MAIN_HAND;
     public long lastRiptide = 0;
     public boolean tryingToRiptide = false;

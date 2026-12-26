@@ -1,9 +1,11 @@
 package ac.grim.grimac.predictionengine.movementtick;
 
 import ac.grim.grimac.player.GrimPlayer;
+import ac.grim.grimac.player.GroundState;
 import ac.grim.grimac.predictionengine.PlayerBaseTick;
 import ac.grim.grimac.predictionengine.predictions.PredictionEngine;
 import ac.grim.grimac.predictionengine.predictions.PredictionEngineElytra;
+import ac.grim.grimac.utils.chunks.Column;
 import ac.grim.grimac.utils.collisions.datatypes.SimpleCollisionBox;
 import ac.grim.grimac.utils.data.VectorData;
 import ac.grim.grimac.utils.data.packetentity.PacketEntity;
@@ -362,17 +364,24 @@ public class MovementTicker {
         if (player.isFlying && !player.inVehicle()) {
             double oldY = player.clientVelocity.getY();
             double oldYJumping = oldY + player.flySpeed * 3;
+
+            boolean climbing = Collisions.onClimbable(player, player.lastX, player.lastY, player.lastZ);
+
             livingEntityTravel();
 
             if (player.predictedVelocity.isKnockback() || player.predictedVelocity.isTrident()
-                    || player.uncertaintyHandler.yPositiveUncertainty != 0 || player.uncertaintyHandler.yNegativeUncertainty != 0 || player.isGliding) {
+                    || player.uncertaintyHandler.yPositiveUncertainty != 0
+                    || player.uncertaintyHandler.yNegativeUncertainty != 0 || player.isGliding) {
                 player.clientVelocity.setY(player.actualMovement.getY() * 0.6);
-            } else if (Math.abs(oldY - player.actualMovement.getY()) < (oldYJumping - player.actualMovement.getY())) {
-                player.clientVelocity.setY(oldY * 0.6);
-            } else {
-                player.clientVelocity.setY(oldYJumping * 0.6);
+                return;
             }
 
+            double actualY = player.actualMovement.getY();
+            double expected = climbing ? Math.max(oldY, -0.15F) : oldY;
+            double expectedJumping = climbing ? Math.max(oldYJumping, -0.15F) : oldYJumping;
+
+            boolean jumped = Math.abs(expected - actualY) > Math.abs(expectedJumping - actualY);
+            player.clientVelocity.setY((jumped ? oldYJumping : oldY) * 0.6);
         } else {
             livingEntityTravel();
         }
@@ -435,7 +444,7 @@ public class MovementTicker {
             player.friction = swimFriction; // Not vanilla, just useful for other grim stuff
             doWaterMove(swimSpeed, isFalling, swimFriction);
 
-            player.isClimbing = Collisions.onClimbable(player, player.x, player.y, player.z);
+            player.isClimbing = !player.isFlying && Collisions.onClimbable(player, player.lastX, player.lastY, player.lastZ);
 
             // 1.13 and below players can't climb ladders while touching water
             // yes, 1.13 players cannot climb ladders underwater
@@ -493,13 +502,20 @@ public class MovementTicker {
         return false;
     }
 
-    public static boolean isOnGround(GrimPlayer player) {
+    public static GroundState isOnGround(GrimPlayer player) {
         return isOnGround(player, player.x, player.y, player.z);
     }
 
-    public static boolean isOnGround(GrimPlayer player, double x, double y, double z) {
+    public static GroundState isOnGround(GrimPlayer player, double x, double y, double z) {
         SimpleCollisionBox box = GetBoundingBox.getCollisionBoxForPlayer(player, x, y, z);
-        return !Collisions.isEmpty(player, box.copy().expand(0, player.getMovementThreshold(), 0));
+
+        final Column chunk = player.compensatedWorld.getChunk();
+        if (chunk == null) {
+            return GroundState.CHUNK_UNLOADED;
+        }
+
+        boolean onGround = !Collisions.isEmpty(player, box.copy().expand(0, player.getMovementThreshold(), 0));
+        return onGround ? GroundState.YES : GroundState.NO;
     }
 
 

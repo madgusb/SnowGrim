@@ -90,17 +90,6 @@ public class PacketServerTeleport extends PacketListenerAbstract {
                 }
             }
 
-            final boolean relative = relativeX || relativeY || relativeZ;
-            boolean calculatedOnGround = MovementTicker.isOnGround(
-                    player,
-                    pos.x, pos.y, pos.z
-            );
-
-            final boolean isHardTeleport = player.getChunk(pos.x, pos.z) == null;
-            if (!relative) {
-                player.uncertaintyHandler.onTeleport(pos, isHardTeleport, !isHardTeleport ? calculatedOnGround : null);
-            }
-
             if (STUPID_TELEPORT_SYSTEM && player.inVehicle()) {
                 boolean relativeDeltaX = teleport.isRelativeFlag(RelativeFlag.DELTA_X),
                         relativeDeltaY = teleport.isRelativeFlag(RelativeFlag.DELTA_Y),
@@ -127,6 +116,10 @@ public class PacketServerTeleport extends PacketListenerAbstract {
             player.sendTransaction();
             final int lastTransactionSent = player.lastTransactionSent.get();
             event.getTasksAfterSend().add(player::sendTransaction);
+
+            player.latencyUtils.addRealTimeTask(lastTransactionSent, () -> {
+                player.updateGround();
+            });
 
             player.packetStateData.lastTeleportTransaction = lastTransactionSent;
 

@@ -5,8 +5,10 @@ import ac.grim.grimac.checks.CheckData;
 import ac.grim.grimac.checks.type.PacketCheck;
 import ac.grim.grimac.checks.type.TickCheck;
 import ac.grim.grimac.player.GrimPlayer;
+import ac.grim.grimac.player.GroundState;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.player.GameMode;
+import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerFlying;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
@@ -67,9 +69,10 @@ public class AirStuck extends TickCheck implements PacketCheck {
     }
 
     public boolean canSkipTickMove() {
-        return player.calculatedOnGround
+        return !player.calculatedOnGround.equals(GroundState.NO)
+                || player.predictedVelocity.vector.getY() == 0
+                || (player.isClimbing && !(player.compensatedWorld.getBlockType(player.x, player.y, player.z) == StateTypes.SCAFFOLDING) && player.isSneaking && !player.isFlying)
                 || player.exemptOnGround()
-                || !player.uncertaintyHandler.isChunkLoaded
                 || player.isFlying
                 || player.stuckSpeedMultiplier.getY() != 1
                 || player.wasTouchingLava || player.wasTouchingWater

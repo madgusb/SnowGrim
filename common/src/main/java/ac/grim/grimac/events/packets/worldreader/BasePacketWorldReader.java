@@ -152,15 +152,8 @@ public class BasePacketWorldReader extends PacketListenerAbstract {
                     return;
                 }
                 existingColumn.mergeChunks(chunks);
+                player.updateGround();
             });
-        }
-
-        final UncertaintyHandler.ChunkPosition position = new UncertaintyHandler.ChunkPosition(chunkX, chunkZ);
-        final UncertaintyHandler.ChunkPosition hardPosition = player.uncertaintyHandler.getHardChunk();
-        final boolean isHardChunkLoaded = hardPosition != null && hardPosition.equals(position);
-
-        if (!player.uncertaintyHandler.isChunkLoaded && isHardChunkLoaded) {
-            player.uncertaintyHandler.onHardChunkLoad();
         }
     }
 

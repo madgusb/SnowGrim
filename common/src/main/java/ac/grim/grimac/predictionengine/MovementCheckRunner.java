@@ -132,19 +132,8 @@ public class MovementCheckRunner extends Check implements PositionCheck {
 
         player.movementPackets++;
 
-        final Vector3d pos = update.getTo();
-
         player.onGround = update.isOnGround();
-        player.calculatedOnGround = MovementTicker.isOnGround(
-                player,
-                pos.x, pos.y, pos.z
-        );
-
-        if (player.getChunk(pos.x, pos.z) == null) {
-            player.uncertaintyHandler.onTeleport(pos, true, null);
-        } else if (player.uncertaintyHandler.hasHardTeleport()) {
-            player.uncertaintyHandler.cancelHardTeleport();
-        }
+        player.updateGround();
 
         // This is here to prevent abuse of sneaking
         // Without this, players could sneak on a flat plane to avoid velocity
@@ -315,11 +304,7 @@ public class MovementCheckRunner extends Check implements PositionCheck {
         }
 
         player.wasClimbing = player.isClimbing;
-        if (!player.isFlying) {
-            player.isClimbing = Collisions.onClimbable(player, player.lastX, player.lastY, player.lastZ);
-        } else {
-            player.isClimbing = false;
-        }
+        player.isClimbing = !player.isFlying && Collisions.onClimbable(player, player.lastX, player.lastY, player.lastZ);
 
         player.clientControlledVerticalCollision = Math.abs(player.y % (1 / 64D)) < 0.00001;
 
