@@ -12,12 +12,11 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientEn
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientInteractEntity;
 import org.jetbrains.annotations.NotNull;
 
-@CheckData(name = "AuraA", description = "attack with small tick diff from stop sprint", experimental = true)
+@CheckData(name = "AuraA", description = "attack with small tick diff from stop sprint", maxBuffer = 10, experimental = true)
 public class AuraA extends Check implements PostPredictionCheck {
     private long sprintTicks = 0;
     private boolean attack;
 
-    private final double maxBuffer = 10.0;
     private double buffer;
 
     public AuraA(@NotNull GrimPlayer player) {
@@ -48,8 +47,8 @@ public class AuraA extends Check implements PostPredictionCheck {
                 case START_SPRINTING -> {
                     if (attack && player.isCritReady()) {
                         if (sprintTicks <= 1) {
-                            buffer = Math.min(maxBuffer * 2, buffer + 1);
-                            if (buffer >= maxBuffer) {
+                            buffer = Math.min(getMaxBuffer() * 2, buffer + 1);
+                            if (buffer >= getMaxBuffer()) {
                                 flag("ticks=" + sprintTicks + ", buffer=" + buffer);
                             }
                         } else {

@@ -8,11 +8,9 @@ import ac.grim.grimac.checks.Check;
 import ac.grim.grimac.checks.debug.HitboxDebugHandler;
 import ac.grim.grimac.checks.impl.aim.*;
 import ac.grim.grimac.checks.impl.aim.processor.AimProcessor;
-import ac.grim.grimac.checks.impl.aim.snap.AimSnapLook;
 import ac.grim.grimac.checks.impl.airstuck.AirStuck;
 import ac.grim.grimac.checks.impl.aura.AuraA;
-import ac.grim.grimac.checks.impl.autoclicker.AutoClickerA;
-import ac.grim.grimac.checks.impl.autoclicker.AutoClickerB;
+import ac.grim.grimac.checks.impl.aura.AuraPoint;
 import ac.grim.grimac.checks.impl.badpackets.*;
 import ac.grim.grimac.checks.impl.breaking.*;
 import ac.grim.grimac.checks.impl.chat.ChatA;
@@ -173,6 +171,7 @@ public class CheckManager {
                 //.put(NoInteract.class, new NoInteract(player))
                 //.put(NoPushA.class, new NoPushA(player))
                 //.put(InventoryY.class, new InventoryY(player))
+                .put(AuraPoint.class, new AuraPoint(player))
                 .put(NpcAura.class, new NpcAura(player))
                 .put(NpcPacketListener.class, new NpcPacketListener(player))
                 .put(SetBackTimeListener.class, new SetBackTimeListener(player)) // Must be last class otherwise we can't check while blocking packets
@@ -192,40 +191,9 @@ public class CheckManager {
         rotationChecks = new ImmutableClassToInstanceMap.Builder<RotationCheck>()
                 .put(AimProcessor.class, new AimProcessor(player))
                 .put(AimModulo360.class, new AimModulo360(player))
-                .put(AimSnapLook.class,new AimSnapLook(player))
-                //.put(AimG.class,new AimG(player))
-                //.put(AimA.class,new AimA(player))
-                .put(AimB.class,new AimB(player))
-                //.put(AimC.class,new AimC(player))
-                //.put(AimD.class,new AimD(player))
-                //.put(AimJ.class,new AimJ(player))
-                //.put(AimL.class,new AimL(player))
-                //.put(AimK.class,new AimK(player))
-                //.put(AimU.class,new AimU(player))
-                //.put(AimV.class,new AimV(player))
-                //.put(AimW.class,new AimW(player))
-                //.put(AimS.class,new AimS(player))
-                //.put(AimX.class,new AimX(player))
-                //.put(AimY.class,new AimY(player))
-                //.put(AimStaticA.class,new AimStaticA(player))
-                //.put(AimStaticB.class,new AimStaticB(player))
-                //.put(AimStaticC.class,new AimStaticC(player))
-                //.put(AimStaticD.class,new AimStaticD(player))
-                //.put(AimRepeatA.class,new AimRepeatA(player))
-                //.put(AimRepeatB.class,new AimRepeatB(player))
-                //.put(AimHeuristicA.class,new AimHeuristicA(player))
-                //.put(AimHeuristicB.class,new AimHeuristicB(player))
-                //.put(AimHeuristicC.class,new AimHeuristicC(player))
-                //.put(AimAssistA.class,new AimAssistA(player))
-                //.put(AimAssistB.class,new AimAssistB(player))
-                //.put(AimAssistC.class,new AimAssistC(player))
-                //.put(AimAssistD.class,new AimAssistD(player))
-                //.put(AimAssistE.class,new AimAssistE(player))
-                //.put(AimAssistR.class,new AimAssistR(player))
-                //.put(AimAssistL.class,new AimAssistL(player))
-                //.put(AimAssistT.class,new AimAssistT(player))
-                //.put(AimSnapA.class, new AimSnapA(player))
                 .put(AimDuplicateLook.class, new AimDuplicateLook(player))
+
+                .put(AimGCD.class,new AimGCD(player))
                 .build();
         vehicleChecks = new ImmutableClassToInstanceMap.Builder<VehicleCheck>()
                 .put(VehiclePredictionRunner.class, new VehiclePredictionRunner(player))

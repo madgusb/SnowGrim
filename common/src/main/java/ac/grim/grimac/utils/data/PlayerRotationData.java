@@ -1,5 +1,6 @@
 package ac.grim.grimac.utils.data;
 
+import ac.grim.grimac.checks.impl.aim.AimGCD;
 import ac.grim.grimac.player.GrimPlayer;
 import ac.grim.grimac.utils.anticheat.TimeMilistUtil;
 import ac.grim.grimac.utils.math.GrimMath;
@@ -38,6 +39,7 @@ public class PlayerRotationData {
     private double mcpSensitivity;
     private final ArrayDeque<Integer> sensitivitySamples;
     private int sensitivity;
+    private boolean sensitivityLoaded;
     private int lastRate;
     private int lastInvalidSensitivity;
     private TimeMilistUtil lastCinematic;
@@ -132,12 +134,15 @@ public class PlayerRotationData {
         final double finalSensitivity = sensitivityStepTwo * 200.0;
         this.finalSensitivity = finalSensitivity;
         this.sensitivitySamples.add((int)finalSensitivity);
-        if (this.sensitivitySamples.size() == 40) {
+        if (this.sensitivitySamples.size() == 20) {
             this.sensitivity = GrimMath.getMode(this.sensitivitySamples);
             if (this.hasValidSensitivity()) {
                 this.mcpSensitivity = SensValues.SENSITIVITY_MCP_VALUES.get(this.sensitivity);
+            } else {
+                player.checkManager.getCheck(AimGCD.class).flagAndAlert(String.format("sens=%.6f", finalSensitivity));
             }
             this.sensitivitySamples.clear();
+            this.sensitivityLoaded = true;
         }
     }
 
@@ -146,7 +151,7 @@ public class PlayerRotationData {
     }
 
     public boolean hasValidSensitivityNormalaized() {
-        return this.sensitivity > 0 && this.sensitivity < 269;
+        return !sensitivityLoaded || this.sensitivity > 0 && this.sensitivity < 269;
     }
 
     public boolean UsingCinematicCamera() {
