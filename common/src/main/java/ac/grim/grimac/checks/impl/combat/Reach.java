@@ -262,7 +262,9 @@ public class Reach extends Check implements PacketCheck {
         HitData foundHitData = null;
         // If the entity is within range of the player (we'll flag anyway if not, so no point checking blocks in this case)
         // Ignore when could be hitting through a moving shulker, piston blocks. They are just too glitchy/uncertain to check.
-        if (minDistance <= distance - extraSearchDistance && !player.compensatedWorld.isNearHardEntity(player.boundingBox.copy().expand(4))) {
+        if (minDistance <= distance - extraSearchDistance
+                && !player.compensatedWorld.isNearHardEntity(player.boundingBox.copy().expand(4))
+        ) {
             // we can optimize didRayTraceHit more to only rayTrace up to the maximize distance of all rays that hit to the target...
             // I'm too lazy to do that and we don't need to optimize that much yet so...
             final @Nullable Pair<Double, HitData> hitResult = WorldRayTrace.didRayTraceHit(player, reachEntity, lookVecsAndEyeHeights, from);

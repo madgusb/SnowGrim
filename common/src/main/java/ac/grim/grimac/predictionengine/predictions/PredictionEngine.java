@@ -12,10 +12,7 @@ import ac.grim.grimac.utils.data.VectorData;
 import ac.grim.grimac.utils.math.GrimMath;
 import ac.grim.grimac.utils.math.Vector3dm;
 import ac.grim.grimac.utils.math.VectorUtils;
-import ac.grim.grimac.utils.nmsutil.Collisions;
-import ac.grim.grimac.utils.nmsutil.GetBoundingBox;
-import ac.grim.grimac.utils.nmsutil.JumpPower;
-import ac.grim.grimac.utils.nmsutil.Riptide;
+import ac.grim.grimac.utils.nmsutil.*;
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 
@@ -391,6 +388,29 @@ public class PredictionEngine {
         // Swim hop, riptide bounce, climbing, slime block bounces, knockback
         Set<VectorData> velocities = player.getPossibleVelocities();
 
+        if (player.isGliding) {
+            int max = player.fireworks.getMaxFireworksAppliedPossible();
+            List<VectorData> unboosted = new ArrayList<>(velocities);
+
+            for (int math = 0; math <= 1; math++, player.trigHandler.toggleShitMath()) {
+                Vector3dm[] looks = {
+                        ReachUtils.getLook(player, player.lastYaw, player.lastPitch),
+                        ReachUtils.getLook(player, player.yaw, player.pitch)
+                };
+                for (Vector3dm look : looks) {
+                    for (VectorData data : unboosted) {
+                        Vector3dm v = data.vector.clone();
+                        for (int i = 0; i < max; i++) {
+                            v.add(look.getX() * 0.1 + (look.getX() * 1.5 - v.getX()) * 0.5,
+                                    look.getY() * 0.1 + (look.getY() * 1.5 - v.getY()) * 0.5,
+                                    look.getZ() * 0.1 + (look.getZ() * 1.5 - v.getZ()) * 0.5);
+                            velocities.add(data.returnNewModified(v.clone(), VectorData.VectorType.InputResult));
+                        }
+                    }
+                }
+            }
+        }
+
         // Packet stuff is done first
         addExplosionToPossibilities(player, velocities);
         addFishingRodToPossibilities(player, velocities);
@@ -750,18 +770,6 @@ public class PredictionEngine {
         box.minZ += sneaking.getSneakingPotentialHiddenVelocity().minZ;
         box.maxX += sneaking.getSneakingPotentialHiddenVelocity().maxX;
         box.maxZ += sneaking.getSneakingPotentialHiddenVelocity().maxZ;
-
-        if (player.uncertaintyHandler.fireworksBox != null) {
-            double minXdiff = Math.min(0, player.uncertaintyHandler.fireworksBox.minX - originalVec.vector.getX());
-            double minYdiff = Math.min(0, player.uncertaintyHandler.fireworksBox.minY - originalVec.vector.getY());
-            double minZdiff = Math.min(0, player.uncertaintyHandler.fireworksBox.minZ - originalVec.vector.getZ());
-            double maxXdiff = Math.max(0, player.uncertaintyHandler.fireworksBox.maxX - originalVec.vector.getX());
-            double maxYdiff = Math.max(0, player.uncertaintyHandler.fireworksBox.maxY - originalVec.vector.getY());
-            double maxZdiff = Math.max(0, player.uncertaintyHandler.fireworksBox.maxZ - originalVec.vector.getZ());
-
-            box.expandMin(minXdiff, minYdiff, minZdiff);
-            box.expandMax(maxXdiff, maxYdiff, maxZdiff);
-        }
 
         SimpleCollisionBox rod = player.uncertaintyHandler.fishingRodPullBox;
         if (rod != null && vector.isFishingRod()) {

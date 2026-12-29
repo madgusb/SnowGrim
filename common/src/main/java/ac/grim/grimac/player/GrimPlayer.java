@@ -315,10 +315,6 @@ public class GrimPlayer implements GrimUser {
         return inventory;
     }
 
-    public ServerVersion clientVee() {
-        return null;
-    }
-
     public static class RotData {
         public double deltaYaw;
         public double deltaPitch;
