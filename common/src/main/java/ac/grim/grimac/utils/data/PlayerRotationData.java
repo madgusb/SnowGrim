@@ -67,6 +67,10 @@ public class PlayerRotationData {
     private float smoothnessPitch;
     private float smoothnessYaw;
 
+    private double step;
+    private double offsetX;
+    private double offsetY;
+
     public PlayerRotationData(GrimPlayer player) {
         this.player = player;
         this.sensitivitySamples = new ArrayDeque<Integer>();
@@ -133,13 +137,13 @@ public class PlayerRotationData {
         final double sensitivityStepTwo = 1.666 * sensitivityModifier - 0.3333;
         final double finalSensitivity = sensitivityStepTwo * 200.0;
         this.finalSensitivity = finalSensitivity;
-        this.sensitivitySamples.add((int)finalSensitivity);
+        this.sensitivitySamples.add((int) Math.round(finalSensitivity));
         if (this.sensitivitySamples.size() == 20) {
             this.sensitivity = GrimMath.getMode(this.sensitivitySamples);
             if (this.hasValidSensitivity()) {
                 this.mcpSensitivity = SensValues.SENSITIVITY_MCP_VALUES.get(this.sensitivity);
             } else {
-                player.checkManager.getCheck(AimGCD.class).flagAndAlert(String.format("sens=%.6f", finalSensitivity));
+                player.checkManager.getCheck(AimGCD.class).flagAndAlert(String.format("sens=%d", this.sensitivity));
             }
             this.sensitivitySamples.clear();
             this.sensitivityLoaded = true;

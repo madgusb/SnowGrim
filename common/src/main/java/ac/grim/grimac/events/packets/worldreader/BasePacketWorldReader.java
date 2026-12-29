@@ -152,7 +152,7 @@ public class BasePacketWorldReader extends PacketListenerAbstract {
                     return;
                 }
                 existingColumn.mergeChunks(chunks);
-                player.updateGround();
+                player.updateGround(player.x, player.y, player.z);
             });
         }
     }

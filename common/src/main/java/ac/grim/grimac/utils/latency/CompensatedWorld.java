@@ -148,7 +148,7 @@ public class CompensatedWorld {
                 }
             });
 
-            player.updateGround();
+            player.updateGround(player.x, player.y, player.z);
         });
     }
 
@@ -665,7 +665,7 @@ public class CompensatedWorld {
         long chunkPosition = chunkPositionToLong(chunkX, chunkZ);
         player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
             chunks.put(chunkPosition, chunk);
-            player.updateGround();
+            player.updateGround(player.x, player.y, player.z);
         });
     }
 

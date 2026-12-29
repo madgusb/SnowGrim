@@ -13,6 +13,7 @@ import org.jetbrains.annotations.NotNull;
 @Getter
 public class TeleportData {
     private final Vector3d location;
+    private final float yaw, pitch;
     private final Vector3d velocity;
     private final RelativeFlag flags;
     @Setter
@@ -96,5 +97,13 @@ public class TeleportData {
 
     public boolean isRelativeZ() {
         return flags.has(RelativeFlag.Z.getMask());
+    }
+
+    public boolean isRelativeYaw() {
+        return flags.has(RelativeFlag.YAW.getMask());
+    }
+
+    public boolean isRelativePitch() {
+        return flags.has(RelativeFlag.PITCH.getMask());
     }
 }

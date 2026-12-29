@@ -12,7 +12,7 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientIn
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerFlying;
 import org.jetbrains.annotations.NotNull;
 
-@CheckData(name = "AimPoint")
+@CheckData(name = "AuraPoint", experimental = true)
 public class AuraPoint extends Check implements PacketCheck {
     private boolean rotated;
     private Double lastDiff = null;

@@ -117,8 +117,9 @@ public class PacketServerTeleport extends PacketListenerAbstract {
             final int lastTransactionSent = player.lastTransactionSent.get();
             event.getTasksAfterSend().add(player::sendTransaction);
 
+            Vector3d finalPos = pos;
             player.latencyUtils.addRealTimeTask(lastTransactionSent, () -> {
-                player.updateGround();
+                player.updateGround(finalPos.getX(), finalPos.getY(), finalPos.getZ());
             });
 
             player.packetStateData.lastTeleportTransaction = lastTransactionSent;
@@ -133,7 +134,7 @@ public class PacketServerTeleport extends PacketListenerAbstract {
                 pos = pos.withY(pos.getY() - 1.62);
 
             Location target = new Location(null, pos.getX(), pos.getY(), pos.getZ());
-            player.getSetbackTeleportUtil().addSentTeleport(target, teleport.getDeltaMovement(), lastTransactionSent, teleport.getRelativeFlags(), true, teleport.getTeleportId());
+            player.getSetbackTeleportUtil().addSentTeleport(target, teleport.getYaw(), teleport.getPitch(), teleport.getDeltaMovement(), lastTransactionSent, teleport.getRelativeFlags(), true, teleport.getTeleportId());
         }
 
         if (event.getPacketType() == PacketType.Play.Server.PLAYER_ROTATION) {

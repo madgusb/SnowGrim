@@ -386,7 +386,11 @@ public class GrimPlayer implements GrimUser {
     }
 
     public void updateGround() {
-        calculatedOnGround = MovementTicker.isOnGround(this);
+        calculatedOnGround = MovementTicker.isOnGround(this, x, y, z);
+    }
+
+    public void updateGround(double x, double y, double z) {
+        calculatedOnGround = MovementTicker.isOnGround(this, x, y, z);
     }
 
     public boolean isCritReady() {

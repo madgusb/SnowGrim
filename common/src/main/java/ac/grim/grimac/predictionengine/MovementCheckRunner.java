@@ -133,7 +133,7 @@ public class MovementCheckRunner extends Check implements PositionCheck {
         player.movementPackets++;
 
         player.onGround = update.isOnGround();
-        player.updateGround();
+        player.updateGround(player.x, player.y, player.z);
 
         // This is here to prevent abuse of sneaking
         // Without this, players could sneak on a flat plane to avoid velocity
