@@ -1206,14 +1206,14 @@ public enum CollisionData implements CollisionFactory {
         double minX = 0, minY = 0, minZ = 0, maxX = 1, maxY = 1, maxZ = 1;
 
         switch (facing) {
-            case UP -> minY = 0.5;
-            case DOWN -> maxY = 0.5;
-            case NORTH -> maxZ = 0.5;
-            case SOUTH -> minZ = 0.5;
-            case WEST -> maxX = 0.5;
-            case EAST -> minX = 0.5;
+            case UP -> maxY = 0.5;
+            case DOWN -> minY = 0.5;
+            case NORTH -> minZ = 0.5;
+            case SOUTH -> maxZ = 0.5;
+            case WEST -> minX = 0.5;
+            case EAST -> maxX = 0.5;
         }
 
-        return new SimpleCollisionBox(minX, minY, minZ, maxX, maxY, maxZ);
+        return new SimpleCollisionBox(minX, minY, minZ, maxX, maxY, maxZ, false);
     }
 }
