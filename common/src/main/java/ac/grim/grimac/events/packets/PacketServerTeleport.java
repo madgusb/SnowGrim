@@ -116,8 +116,6 @@ public class PacketServerTeleport extends PacketListenerAbstract {
             player.sendTransaction();
             final int lastTransactionSent = player.lastTransactionSent.get();
             event.getTasksAfterSend().add(player::sendTransaction);
-            event.getTasksAfterSend().add(() ->
-                    player.getSetbackTeleportUtil().checkTeleportAccepted(lastTransactionSent));
 
             Vector3d finalPos = pos;
             player.latencyUtils.addRealTimeTask(lastTransactionSent, () -> {

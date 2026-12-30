@@ -391,7 +391,6 @@ public class SetbackTeleportUtil extends TickCheck implements PostPredictionChec
             final WrapperPlayServerPlayerPositionAndLook teleport = new WrapperPlayServerPlayerPositionAndLook(position.getX(), position.getY(), position.getZ(), 0, 0, data.getTeleportData().getFlags().getMask(), teleportId, false);
 
             PacketEvents.getAPI().getProtocolManager().sendPacketSilently(player.user.getChannel(), teleport);
-            checkTeleportAccepted(transactionId);
             player.sendTransaction();
 
             if (data.getVelocity() != null && data.getVelocity().lengthSquared() > 0) {
@@ -440,27 +439,6 @@ public class SetbackTeleportUtil extends TickCheck implements PostPredictionChec
                 : ConfirmResult.ORDER;
     }
 
-    public void checkTeleportAccepted(int transaction) {
-        player.sendCheckTransaction(() -> {
-            if (!pendingTeleports.removeIf(t -> t.getTransaction() == transaction)) return;
-
-            player.checkManager.getCheck(BadPacketsN.class).flagAndAlert();
-            tickTasks.add(() -> {
-                if (!pendingTeleports.isEmpty() || requiredSetBack == null) return;
-                requiredSetBack.setPlugin(false);
-                sendSetback(requiredSetBack);
-            });
-        });
-    }
-
-    @Override
-    public void onTick() {
-        Runnable task;
-        while ((task = tickTasks.poll()) != null) {
-            task.run();
-        }
-    }
-
     public TeleportAcceptData checkTeleportQueue(double x, double y, double z, float yaw, float pitch, @Nullable Integer teleportId) {
         // Support teleports without teleport confirmations
         // If the player is in a vehicle when teleported, they will exit their vehicle
@@ -477,8 +455,7 @@ public class SetbackTeleportUtil extends TickCheck implements PostPredictionChec
             double threshold = teleportPos.isRelativePos() ? player.getMovementThreshold() : 0;
             boolean closeEnoughY = Math.abs(clamped.getY() - y) <= 1e-7 + threshold; // 1.7 rounding
 
-            Integer received = teleportPos.getReceivedTransaction();
-            if (received == null) received = player.lastTransactionReceived.get();
+            int received = player.lastTransactionReceived.get();
 
             if ((teleportId == null || teleportId.equals(teleportPos.getTeleportId())) && received == teleportPos.getTransaction() && Math.abs(clamped.getX() - x) <= threshold && closeEnoughY && Math.abs(clamped.getZ() - z) <= threshold) {
                 pendingTeleports.poll();
