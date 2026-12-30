@@ -558,10 +558,9 @@ public class SetbackTeleportUtil extends TickCheck implements PostPredictionChec
      * @return If the player is in a desync state and is waiting on information from the server
      */
     public boolean shouldBlockMovement() {
-        return insideUnloadedChunk()
-                || blockOffsets
-                || pendingTeleports.stream().anyMatch(t -> t.getReceivedTransaction() != null)
-                || (requiredSetBack != null && !requiredSetBack.isComplete());
+        // This is required to ensure protection from servers teleporting from CREATIVE to SURVIVAL
+        // I should likely refactor
+        return insideUnloadedChunk() || blockOffsets || (requiredSetBack != null && !requiredSetBack.isComplete());
     }
 
     private boolean isPendingSetback() {
