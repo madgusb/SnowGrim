@@ -15,7 +15,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Collections;
 
-@CheckData(name = "AirStuck", description = "The player responds to transactions, but they remain in limbo", experimental = true)
+@CheckData(name = "AirStuck", setback = 10, description = "The player responds to transactions, but they remain in limbo", experimental = true)
 public class AirStuck extends TickCheck implements PacketCheck {
     @Getter
     private long maxSkips = 2;
