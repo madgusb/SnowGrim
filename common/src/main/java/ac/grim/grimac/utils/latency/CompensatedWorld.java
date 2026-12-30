@@ -457,6 +457,19 @@ public class CompensatedWorld {
         removeInvalidPistonLikeStuff(0);
     }
 
+    public boolean isOpenShulker(int x, int y, int z) {
+        for (ShulkerData data : openShulkerBoxes) {
+            if (data.blockPos != null
+                    && !data.isClosing
+                    && data.blockPos.getX() == x
+                    && data.blockPos.getY() == y
+                    && data.blockPos.getZ() == z) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public void removeInvalidPistonLikeStuff(int transactionId) {
         // Tick the pistons and remove them if they can no longer exist
         if (transactionId != 0) {

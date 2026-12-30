@@ -1183,6 +1183,9 @@ public enum CollisionData implements CollisionFactory {
     }
 
     public CollisionBox getMovementCollisionBox(GrimPlayer player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
+        if (Materials.isShulker(block.getType()) && player.compensatedWorld.isOpenShulker(x, y, z)) {
+            return getOpenShulkerCollision(block).offset(x, y, z);
+        }
         return fetch(player, version, block, x, y, z).offset(x, y, z);
     }
 
@@ -1196,5 +1199,21 @@ public enum CollisionData implements CollisionFactory {
     @Override
     public CollisionBox fetch(GrimPlayer player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
         return box != null ? box.copy() : new DynamicCollisionBox(player, version, dynamic, block);
+    }
+
+    private static CollisionBox getOpenShulkerCollision(WrappedBlockState block) {
+        BlockFace facing = block.getFacing();
+        double minX = 0, minY = 0, minZ = 0, maxX = 1, maxY = 1, maxZ = 1;
+
+        switch (facing) {
+            case UP -> minY = 0.5;
+            case DOWN -> maxY = 0.5;
+            case NORTH -> maxZ = 0.5;
+            case SOUTH -> minZ = 0.5;
+            case WEST -> maxX = 0.5;
+            case EAST -> minX = 0.5;
+        }
+
+        return new SimpleCollisionBox(minX, minY, minZ, maxX, maxY, maxZ);
     }
 }

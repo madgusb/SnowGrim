@@ -30,7 +30,7 @@ public class Phase extends Check implements PostPredictionCheck {
             SimpleCollisionBox newBB = player.boundingBox;
 
             List<SimpleCollisionBox> boxes = new ArrayList<>();
-            Collisions.getCollisionBoxes(player, newBB, boxes, false);
+            Collisions.getCollisionBoxes(player, newBB, boxes, false, false);
 
             for (SimpleCollisionBox box : boxes) {
                 if (newBB.isIntersected(box) && !oldBB.isIntersected(box)) {

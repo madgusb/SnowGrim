@@ -354,15 +354,14 @@ public class CompensatedEntities {
 
             EntityData<?> height = WatchableIndexUtil.getIndex(watchableObjects, id + 2);
             if (height != null) {
+                ShulkerData data;
                 if ((byte) height.getValue() == 0) {
-                    ShulkerData data = new ShulkerData(shulker, player.lastTransactionSent.get(), true);
-                    player.compensatedWorld.openShulkerBoxes.remove(data);
-                    player.compensatedWorld.openShulkerBoxes.add(data);
+                    data = new ShulkerData(shulker, player.lastTransactionSent.get(), true);
                 } else {
-                    ShulkerData data = new ShulkerData(shulker, player.lastTransactionSent.get(), false);
-                    player.compensatedWorld.openShulkerBoxes.remove(data);
-                    player.compensatedWorld.openShulkerBoxes.add(data);
+                    data = new ShulkerData(shulker, player.lastTransactionSent.get(), false);
                 }
+                player.compensatedWorld.openShulkerBoxes.remove(data);
+                player.compensatedWorld.openShulkerBoxes.add(data);
             }
         }
 

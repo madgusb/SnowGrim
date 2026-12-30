@@ -53,14 +53,19 @@ public class PunishEngine {
         if (!processing.isEmpty()) return;
         processing.add(checkName);
 
-        add(() -> {
+        boolean queued = BanWaveManager.INSTANCE.add(player.getUniqueId(), () -> {
             try {
                 execute.run();
             } finally {
                 remove(checkName);
-                saveToFile(checkName);
+                GrimAPI.INSTANCE.getScheduler().getAsyncScheduler().runNow(
+                        GrimAPI.INSTANCE.getGrimPlugin(),
+                        () -> saveToFile(checkName)
+                );
             }
         }, ticks);
+
+        if (!queued) remove(checkName);
     }
 
     public void remove(String checkName) {

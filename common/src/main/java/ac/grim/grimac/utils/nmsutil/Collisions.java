@@ -274,8 +274,12 @@ public final class Collisions {
         return false;
     }
 
-    // This is mostly taken from Tuinity collisions
     public static boolean getCollisionBoxes(GrimPlayer player, SimpleCollisionBox wantedBB, List<SimpleCollisionBox> listOfBlocks, boolean onlyCheckCollide) {
+        return getCollisionBoxes(player, wantedBB, listOfBlocks, onlyCheckCollide, true);
+    }
+
+    // This is mostly taken from Tuinity collisions
+    public static boolean getCollisionBoxes(GrimPlayer player, SimpleCollisionBox wantedBB, List<SimpleCollisionBox> listOfBlocks, boolean onlyCheckCollide, boolean checkShulker) {
         SimpleCollisionBox expandedBB = wantedBB.copy();
 
         boolean collided = addWorldBorder(player, wantedBB, listOfBlocks, onlyCheckCollide);
@@ -348,6 +352,14 @@ public final class Collisions {
                             if (edgeCount != 3 && (edgeCount != 1 || Materials.isShapeExceedsCube(type))
                                     && (edgeCount != 2 || type == StateTypes.PISTON_HEAD)) {
                                 final CollisionBox collisionBox = CollisionData.getData(type).getMovementCollisionBox(player, player.getClientVersion(), data, x, y, z);
+
+                                if (checkShulker
+                                        && Materials.isShulker(type)
+                                        && player.compensatedWorld.isOpenShulker(x, y, z)
+                                        && collisionBox.isIntersected(wantedBB)) {
+                                    continue;
+                                }
+
                                 // Don't add to a list if we only care if the player intersects with the block
                                 if (!onlyCheckCollide) {
                                     collisionBox.downCast(listOfBlocks);
