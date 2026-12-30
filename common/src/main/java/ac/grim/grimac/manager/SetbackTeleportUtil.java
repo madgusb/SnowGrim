@@ -5,6 +5,7 @@ import ac.grim.grimac.checks.Check;
 import ac.grim.grimac.checks.impl.badpackets.BadPacketsN;
 import ac.grim.grimac.checks.impl.misc.NoServerRotation;
 import ac.grim.grimac.checks.type.PostPredictionCheck;
+import ac.grim.grimac.checks.type.TickCheck;
 import ac.grim.grimac.events.packets.PacketEntityReplication;
 import ac.grim.grimac.platform.api.entity.GrimEntity;
 import ac.grim.grimac.player.GrimPlayer;
@@ -48,10 +49,12 @@ import lombok.Setter;
 import javax.annotation.Nullable;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.Queue;
 import java.util.Random;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.function.BooleanSupplier;
 
-public class SetbackTeleportUtil extends Check implements PostPredictionCheck {
+public class SetbackTeleportUtil extends TickCheck implements PostPredictionCheck {
     // Sync to netty
     public final ConcurrentLinkedQueue<TeleportData> pendingTeleports = new ConcurrentLinkedQueue<>();
     private final Random random = new Random();
@@ -72,6 +75,8 @@ public class SetbackTeleportUtil extends Check implements PostPredictionCheck {
     private SetBackData requiredSetBack = null;
     private long lastWorldResync = 0;
     private int idCounter;
+
+    private final ConcurrentLinkedQueue<Runnable> tickTasks = new ConcurrentLinkedQueue<>();
 
     public SetbackTeleportUtil(GrimPlayer player) {
         super(player);
@@ -386,6 +391,7 @@ public class SetbackTeleportUtil extends Check implements PostPredictionCheck {
             final WrapperPlayServerPlayerPositionAndLook teleport = new WrapperPlayServerPlayerPositionAndLook(position.getX(), position.getY(), position.getZ(), 0, 0, data.getTeleportData().getFlags().getMask(), teleportId, false);
 
             PacketEvents.getAPI().getProtocolManager().sendPacketSilently(player.user.getChannel(), teleport);
+            checkTeleportAccepted(transactionId);
             player.sendTransaction();
 
             if (data.getVelocity() != null && data.getVelocity().lengthSquared() > 0) {
@@ -407,7 +413,7 @@ public class SetbackTeleportUtil extends Check implements PostPredictionCheck {
      * @return - Whether the player has completed a teleport by being at this position
      */
     public TeleportAcceptData checkTeleportQueue(double x, double y, double z, float yaw, float pitch) {
-        return checkTeleportQueue(x, y, z,yaw, pitch, null);
+        return checkTeleportQueue(x, y, z, yaw, pitch, null);
     }
 
     public enum ConfirmResult {
@@ -432,6 +438,27 @@ public class SetbackTeleportUtil extends Check implements PostPredictionCheck {
         return teleport.getTeleportId() == id
                 ? ConfirmResult.VALID
                 : ConfirmResult.ORDER;
+    }
+
+    public void checkTeleportAccepted(int transaction) {
+        player.sendCheckTransaction(() -> {
+            if (!pendingTeleports.removeIf(t -> t.getTransaction() == transaction)) return;
+
+            player.checkManager.getCheck(BadPacketsN.class).flagAndAlert();
+            tickTasks.add(() -> {
+                if (!pendingTeleports.isEmpty() || requiredSetBack == null) return;
+                requiredSetBack.setPlugin(false);
+                sendSetback(requiredSetBack);
+            });
+        });
+    }
+
+    @Override
+    public void onTick() {
+        Runnable task;
+        while ((task = tickTasks.poll()) != null) {
+            task.run();
+        }
     }
 
     public TeleportAcceptData checkTeleportQueue(double x, double y, double z, float yaw, float pitch, @Nullable Integer teleportId) {
@@ -554,9 +581,10 @@ public class SetbackTeleportUtil extends Check implements PostPredictionCheck {
      * @return If the player is in a desync state and is waiting on information from the server
      */
     public boolean shouldBlockMovement() {
-        // This is required to ensure protection from servers teleporting from CREATIVE to SURVIVAL
-        // I should likely refactor
-        return insideUnloadedChunk() || blockOffsets || (requiredSetBack != null && !requiredSetBack.isComplete());
+        return insideUnloadedChunk()
+                || blockOffsets
+                || pendingTeleports.stream().anyMatch(t -> t.getReceivedTransaction() != null)
+                || (requiredSetBack != null && !requiredSetBack.isComplete());
     }
 
     private boolean isPendingSetback() {

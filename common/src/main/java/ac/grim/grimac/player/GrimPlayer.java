@@ -311,6 +311,10 @@ public class GrimPlayer implements GrimUser {
 
     public long lastServerAliveId, acceptedAlives;
 
+    private static final int TRANSACTION_RANGE = 16384;
+    private int checkTransactionCounter = 0;
+    private final Queue<Pair<Short, Runnable>> checkTransactions = new ArrayDeque<>();
+
     public CompensatedInventory getInventory() {
         return inventory;
     }
@@ -691,6 +695,8 @@ public class GrimPlayer implements GrimUser {
     // But if some error made a client miss a packet, then it won't hurt them too bad.
     // Also it forces players to take knockback
     public boolean addTransactionResponse(short id) {
+        if (id < -TRANSACTION_RANGE) return handleCheckTransaction(id);
+
         Pair<Short, Long> data = null;
         boolean hasID = false;
         int skipped = 0;
@@ -784,7 +790,7 @@ public class GrimPlayer implements GrimUser {
         }
 
         lastTransSent = System.currentTimeMillis();
-        short transactionID = (short) (-1 * (transactionIDCounter.getAndIncrement() & 0x7FFF));
+        short transactionID = (short) (-1 - Math.floorMod(transactionIDCounter.getAndIncrement(), TRANSACTION_RANGE));
         try {
 
             PacketWrapper<?> packet;
@@ -807,6 +813,32 @@ public class GrimPlayer implements GrimUser {
             // recompile
         }
         return lastTransactionSent.get();
+    }
+
+    public void sendCheckTransaction(Runnable onResponse) {
+        runSafely(() -> {
+            if (user.getEncoderState() != ConnectionState.PLAY) return;
+
+            short id = (short) (-1 - TRANSACTION_RANGE - Math.floorMod(checkTransactionCounter++, TRANSACTION_RANGE));
+            checkTransactions.add(new Pair<>(id, onResponse));
+
+            PacketWrapper<?> packet = PacketEvents.getAPI().getServerManager().getVersion().isNewerThanOrEquals(ServerVersion.V_1_17)
+                    ? new WrapperPlayServerPing(id)
+                    : new WrapperPlayServerWindowConfirmation((byte) 0, id, false);
+            user.writePacket(packet);
+        });
+    }
+
+    private boolean handleCheckTransaction(short id) {
+        if (checkTransactions.stream().noneMatch(p -> p.first() == id)) return false;
+        if (viaPacketTracker != null) viaPacketTracker.setIntervalPackets(viaPacketTracker.getIntervalPackets() - 1);
+
+        Pair<Short, Runnable> pair;
+        do {
+            pair = checkTransactions.poll();
+            pair.second().run();
+        } while (pair.first() != id);
+        return true;
     }
 
     public void addTransactionSend(short id) {
