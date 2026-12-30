@@ -48,7 +48,7 @@ public class AirStuck extends TickCheck implements PacketCheck {
             return;
         }
 
-        if (confirms > maxSkips) {
+        if (confirms > getTicks()) {
             if (flagAndAlert("skips=" + confirms)) {
                 setbackIfAboveSetbackVL();
                 flaggedLastTick = true;
@@ -68,16 +68,19 @@ public class AirStuck extends TickCheck implements PacketCheck {
         player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), this::onConfirm);
     }
 
+    public long getTicks() {
+        return player.isGliding ? maxSkips * 2 : maxSkips;
+    }
+
     public boolean canSkipTickMove() {
         return !player.calculatedOnGround.equals(GroundState.NO)
-                || player.predictedVelocity.vector.getY() == 0
                 || (player.isClimbing && !(player.compensatedWorld.getBlockType(player.x, player.y, player.z) == StateTypes.SCAFFOLDING) && player.isSneaking && !player.isFlying)
                 || player.exemptOnGround()
                 || player.isFlying
                 || player.stuckSpeedMultiplier.getY() != 1
                 || player.wasTouchingLava || player.wasTouchingWater
                 || (player.gamemode != null && player.gamemode == GameMode.SPECTATOR)
-                || player.isGliding
+                //|| player.isGliding
                 || player.inVehicle()
                 || player.uncertaintyHandler.hasEntityCollision()
                 || player.compensatedEntities.self.isDead;
