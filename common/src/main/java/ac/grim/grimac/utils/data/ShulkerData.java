@@ -34,7 +34,7 @@ public class ShulkerData {
     // Therefore, we need to use what we have - the number of movement packets.
     // 25 is a very cautious number beyond
     public boolean tickIfGuaranteedFinished() {
-        return isClosing && ++ticksOfOpeningClosing >= 25;
+        return isClosing && ++ticksOfOpeningClosing >= 10;
     }
 
     public SimpleCollisionBox getCollision() {

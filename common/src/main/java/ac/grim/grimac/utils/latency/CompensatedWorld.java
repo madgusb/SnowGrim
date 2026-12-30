@@ -454,13 +454,14 @@ public class CompensatedWorld {
         player.uncertaintyHandler.pistonY.add(modY);
         player.uncertaintyHandler.pistonZ.add(modZ);
 
-        removeInvalidPistonLikeStuff(0);
+        if (player.getClientVersion().isOlderThan(ClientVersion.V_1_21_2))
+            removeInvalidPistonLikeStuff(0);
     }
 
     public boolean isOpenShulker(int x, int y, int z) {
         for (ShulkerData data : openShulkerBoxes) {
             if (data.blockPos != null
-                    && !data.isClosing
+                    //&& !data.isClosing
                     && data.blockPos.getX() == x
                     && data.blockPos.getY() == y
                     && data.blockPos.getZ() == z) {
@@ -474,7 +475,7 @@ public class CompensatedWorld {
         // Tick the pistons and remove them if they can no longer exist
         if (transactionId != 0) {
             activePistons.removeIf(data -> data.lastTransactionSent < transactionId);
-            openShulkerBoxes.removeIf(data -> data.isClosing && data.lastTransactionSent < transactionId);
+            openShulkerBoxes.removeIf(data -> data.isClosing && data.lastTransactionSent <= transactionId);
         } else {
             activePistons.removeIf(PlayerPistonData::tickIfGuaranteedFinished);
             openShulkerBoxes.removeIf(ShulkerData::tickIfGuaranteedFinished);
