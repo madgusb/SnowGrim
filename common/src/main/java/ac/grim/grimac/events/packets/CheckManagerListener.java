@@ -642,7 +642,8 @@ public class CheckManagerListener extends PacketListenerAbstract {
                 player.packetStateData.didLastMovementIncludePosition = false;
             }
             player.packetStateData.didSendMovementBeforeTickEnd = false;
-            player.compensatedWorld.removeInvalidPistonLikeStuff(0);
+            if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21_2))
+                player.compensatedWorld.removeInvalidPistonLikeStuff(0);
         }
 
         // Finally, remove the packet state variables on this packet
