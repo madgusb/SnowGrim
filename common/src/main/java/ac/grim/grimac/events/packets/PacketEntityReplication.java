@@ -11,6 +11,7 @@ import ac.grim.grimac.utils.data.packetentity.PacketEntity;
 import ac.grim.grimac.utils.data.packetentity.PacketEntityHook;
 import ac.grim.grimac.utils.data.packetentity.PacketEntityPearl;
 import ac.grim.grimac.utils.data.packetentity.PacketEntityTrackXRot;
+import ac.grim.grimac.utils.math.Vector3dm;
 import ac.grim.grimac.utils.viaversion.ViaVersionUtil;
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -251,9 +252,27 @@ public class PacketEntityReplication extends Check implements PacketCheck {
                 if (!(hook instanceof PacketEntityHook hookEntity)) return;
 
                 if (hookEntity.attached == player.entityID) {
+                    final int hookId = status.getEntityId();
+                    final int ownerId = hookEntity.owner;
                     player.sendTransaction();
-                    // We don't transaction sandwich this, it's too rare to be a real problem.
-                    player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> player.uncertaintyHandler.fishingRodPulls.add(hookEntity.owner));
+                    player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
+                        PacketEntity hookEntityNow = player.compensatedEntities.getEntity(hookId);
+                        if (!(hookEntityNow instanceof PacketEntityHook h)) return;
+                        PacketEntity ownerEntity = player.compensatedEntities.getEntity(ownerId);
+                        if (ownerEntity == null) return;
+
+                        Vector3dm hookPos = h.getSimPos();
+                        if (hookPos == null) return;
+
+                        Vector3d ownerPos = ownerEntity.trackedServerPosition.getPos();
+                        double dx = ownerPos.getX() - hookPos.getX();
+                        double dy = ownerPos.getY() - hookPos.getY();
+                        double dz = ownerPos.getZ() - hookPos.getZ();
+
+                        player.uncertaintyHandler.fishingRodPullVector = new Vector3dm(dx * 0.1, dy * 0.1, dz * 0.1);
+                        player.uncertaintyHandler.fishingRodPulls.add(ownerId);
+                    });
+                    player.sendTransaction();
                 }
             }
 

@@ -257,6 +257,11 @@ public class PredictionEngine {
 
         player.clientVelocity = beforeCollisionMovement.clone();
         player.predictedVelocity = bestCollisionVel; // Set predicted vel to get the vector types later in the move method
+
+        if (player.predictedVelocity.isFishingRod()) {
+            player.uncertaintyHandler.fishingRodPullVector = null;
+        }
+
         player.boundingBox = originalBB;
 
         // If the closest vector is 0.03, consider it 0.03.
@@ -431,15 +436,12 @@ public class PredictionEngine {
     }
 
     public void addFishingRodToPossibilities(GrimPlayer player, Set<VectorData> velocities) {
-        SimpleCollisionBox rod = player.uncertaintyHandler.fishingRodPullBox;
-        if (rod == null) return;
-
-        Vector3dm center = new Vector3dm(
-                (rod.minX + rod.maxX) / 2, (rod.minY + rod.maxY) / 2, (rod.minZ + rod.maxZ) / 2);
+        Vector3dm pull = player.uncertaintyHandler.fishingRodPullVector;
+        if (pull == null) return;
 
         Set<VectorData> pulled = new HashSet<>();
         for (VectorData v : velocities) {
-            pulled.add(v.returnNewModified(v.vector.clone().add(center), VectorData.VectorType.FishingRod));
+            pulled.add(v.returnNewModified(v.vector.clone().add(pull), VectorData.VectorType.FishingRod));
         }
         velocities.addAll(pulled);
     }
@@ -669,6 +671,11 @@ public class PredictionEngine {
             bonusY += 0.1;
         }
 
+        if (vector.isFishingRod()) {
+            additionHorizontal += player.getMovementThreshold();
+            additionVertical += player.getMovementThreshold();
+        }
+
         // Handle horizontal fluid pushing within 0.03
         double horizontalFluid = player.pointThreeEstimator.getHorizontalFluidPushingUncertainty(vector);
         additionHorizontal += horizontalFluid;
@@ -752,6 +759,17 @@ public class PredictionEngine {
         SimpleCollisionBox box = new SimpleCollisionBox(minVector, maxVector);
         box.sort();
 
+        if (vector.isFishingRod()) {
+            Vector3dm pull = player.uncertaintyHandler.fishingRodPullVector;
+            if (pull != null) {
+                double hx = Math.abs(pull.getX()) * 0.5;
+                double hy = Math.abs(pull.getY()) * 0.5;
+                double hz = Math.abs(pull.getZ()) * 0.5;
+                box.expandMin(-hx, -hy, -hz);
+                box.expandMax(hx, hy, hz);
+            }
+        }
+
         // https://github.com/MWHunter/Grim/issues/398
         // Thank mojang for removing the idle packet resulting in this hacky mess
 
@@ -770,15 +788,6 @@ public class PredictionEngine {
         box.minZ += sneaking.getSneakingPotentialHiddenVelocity().minZ;
         box.maxX += sneaking.getSneakingPotentialHiddenVelocity().maxX;
         box.maxZ += sneaking.getSneakingPotentialHiddenVelocity().maxZ;
-
-        SimpleCollisionBox rod = player.uncertaintyHandler.fishingRodPullBox;
-        if (rod != null && vector.isFishingRod()) {
-            double hx = (rod.maxX - rod.minX) / 2;
-            double hy = (rod.maxY - rod.minY) / 2;
-            double hz = (rod.maxZ - rod.minZ) / 2;
-            box.expandMin(-hx, -hy, -hz);
-            box.expandMax(hx, hy, hz);
-        }
 
         var w = player.compensatedWorld;
         box.expandMin(w.shMinX, w.shMinY, w.shMinZ);

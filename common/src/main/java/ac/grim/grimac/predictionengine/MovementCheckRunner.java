@@ -2,6 +2,7 @@ package ac.grim.grimac.predictionengine;
 
 import ac.grim.grimac.api.config.ConfigManager;
 import ac.grim.grimac.checks.Check;
+import ac.grim.grimac.checks.impl.movement.NoPush;
 import ac.grim.grimac.checks.impl.prediction.Phase;
 import ac.grim.grimac.checks.impl.vehicle.VehicleC;
 import ac.grim.grimac.checks.type.PositionCheck;
@@ -432,6 +433,12 @@ public class MovementCheckRunner extends Check implements PositionCheck {
 
         if (couldBeStuckSpeed) {
             player.uncertaintyHandler.lastStuckSpeedMultiplier.reset();
+        }
+
+        for (PacketEntity entity : player.compensatedEntities.entityMap.values()) {
+            if (entity instanceof ac.grim.grimac.utils.data.packetentity.PacketEntityHook hook) {
+                hook.tickSimulation(player);
+            }
         }
 
         player.startTickClientVel = player.clientVelocity;

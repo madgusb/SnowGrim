@@ -6,6 +6,8 @@ import ac.grim.grimac.predictionengine.movementtick.MovementTicker;
 import ac.grim.grimac.utils.collisions.BlockPush;
 import ac.grim.grimac.utils.collisions.datatypes.SimpleCollisionBox;
 import ac.grim.grimac.utils.data.LastInstance;
+import ac.grim.grimac.utils.data.SetBackData;
+import ac.grim.grimac.utils.data.TeleportData;
 import ac.grim.grimac.utils.data.VectorData;
 import ac.grim.grimac.utils.data.packetentity.PacketEntity;
 import ac.grim.grimac.utils.data.packetentity.PacketEntityRideable;
@@ -13,11 +15,13 @@ import ac.grim.grimac.utils.data.packetentity.PacketEntityStrider;
 import ac.grim.grimac.utils.lists.EvictingQueue;
 import ac.grim.grimac.utils.math.Vector3dm;
 import ac.grim.grimac.utils.nmsutil.BoundingBoxSize;
+import ac.grim.grimac.utils.nmsutil.Collisions;
 import ac.grim.grimac.utils.nmsutil.GetBoundingBox;
 import ac.grim.grimac.utils.nmsutil.ReachUtils;
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
 import com.github.retrooper.packetevents.protocol.entity.type.EntityTypes;
 import com.github.retrooper.packetevents.protocol.player.GameMode;
+import com.github.retrooper.packetevents.protocol.teleport.RelativeFlag;
 import com.github.retrooper.packetevents.protocol.world.BlockFace;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
 import com.github.retrooper.packetevents.util.Vector3d;
@@ -65,7 +69,6 @@ public class UncertaintyHandler {
     public final List<Integer> fishingRodPulls = new ArrayList<>();
     public Set<BlockPush> blockPushes = Set.of();
     public SimpleCollisionBox fireworksBox = null;
-    public SimpleCollisionBox fishingRodPullBox = null;
 
     public final LastInstance lastFlyingTicks;
     public final LastInstance lastFlyingStatusChange;
@@ -84,14 +87,10 @@ public class UncertaintyHandler {
     public double lastHorizontalOffset = 0;
     public double lastVerticalOffset = 0;
 
-    public boolean fishingPullMayBeDelayed;
-    private SimpleCollisionBox pendingPull;
-    private SimpleCollisionBox sentPull;
     public SimpleCollisionBox boatCollisionBox;
-    private int pendingPullTransaction = -1;
-    private boolean transactionConfirmed;
 
     public double fishingRodOffset = Double.MAX_VALUE;
+    public Vector3dm fishingRodPullVector = null;
 
     public UncertaintyHandler(GrimPlayer player) {
         this.player = player;
@@ -154,69 +153,7 @@ public class UncertaintyHandler {
     public void tickFireworksBox() {
         fireworksBox = null;
 
-        SimpleCollisionBox newPull = null;
-
-        for (int owner : fishingRodPulls) {
-            PacketEntity entity = player.compensatedEntities.getEntity(owner);
-            if (entity == null) continue;
-
-            SimpleCollisionBox entityBox = entity.getPossibleCollisionBoxes();
-            final float scale = (float) entity.getAttributeValue(Attributes.SCALE);
-            float width = BoundingBoxSize.getWidth(player, entity) * scale;
-            float height = BoundingBoxSize.getHeight(player, entity) * scale;
-
-            entityBox.maxY -= height;
-            entityBox.expand(-width / 2, 0, -width / 2);
-
-            double targetHeight = player.boundingBox.maxY - player.boundingBox.minY;
-            double hookYOff = 0.8 * targetHeight;
-
-            double dx = Math.abs(player.x - player.lastX);
-            double dy = Math.abs(player.y - player.lastY);
-            double dz = Math.abs(player.z - player.lastZ);
-
-            double hookMinX = Math.min(player.lastX, player.x) - dx;
-            double hookMaxX = Math.max(player.lastX, player.x) + dx;
-            double hookMinY = Math.min(player.lastY, player.y) - dy + hookYOff;
-            double hookMaxY = Math.max(player.lastY, player.y) + dy + hookYOff;
-            double hookMinZ = Math.min(player.lastZ, player.z) - dz;
-            double hookMaxZ = Math.max(player.lastZ, player.z) + dz;
-
-            double minX = (entityBox.minX - hookMaxX) * 0.1;
-            double maxX = (entityBox.maxX - hookMinX) * 0.1;
-            double minY = (entityBox.minY - hookMaxY) * 0.1;
-            double maxY = (entityBox.maxY - hookMinY) * 0.1;
-            double minZ = (entityBox.minZ - hookMaxZ) * 0.1;
-            double maxZ = (entityBox.maxZ - hookMinZ) * 0.1;
-
-            SimpleCollisionBox one = new SimpleCollisionBox(minX, minY, minZ, maxX, maxY, maxZ, false);
-
-            if (newPull == null) newPull = one;
-            else {
-                newPull.minX += one.minX; newPull.maxX += one.maxX;
-                newPull.minY += one.minY; newPull.maxY += one.maxY;
-                newPull.minZ += one.minZ; newPull.maxZ += one.maxZ;
-            }
-        }
         fishingRodPulls.clear();
-
-        if (newPull != null) {
-            if (pendingPull == null) pendingPull = newPull;
-            else {
-                pendingPull.minX += newPull.minX; pendingPull.maxX += newPull.maxX;
-                pendingPull.minY += newPull.minY; pendingPull.maxY += newPull.maxY;
-                pendingPull.minZ += newPull.minZ; pendingPull.maxZ += newPull.maxZ;
-            }
-        }
-
-        if (pendingPull != null) {
-            fishingRodPullBox = pendingPull;
-        } else if (sentPull != null) {
-            fishingRodPullBox = sentPull;
-        } else {
-            fishingRodPullBox = null;
-        }
-        fishingPullMayBeDelayed = pendingPull != null || sentPull != null;
 
         int maxFireworks = player.fireworks.getMaxFireworksAppliedPossible() * 2;
         if (maxFireworks <= 0 || (!player.isGliding && !player.wasGliding)) {
@@ -254,12 +191,6 @@ public class UncertaintyHandler {
         fireworksBox = new SimpleCollisionBox(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
-    public void onTransactionReceived(final int transactionId) {
-        if (pendingPullTransaction != -1 && transactionId >= pendingPullTransaction) {
-            transactionConfirmed = true;
-        }
-    }
-
     public record ChunkPosition(int chunkX, int chunkZ) {
 
         public boolean equals(@NotNull ChunkPosition position) {
@@ -268,71 +199,38 @@ public class UncertaintyHandler {
     }
 
     public void endOfTickPendingPull() {
-        if (transactionConfirmed) {
-            transactionConfirmed = false;
-            pendingPullTransaction = -1;
-
-            SimpleCollisionBox p = sentPull;
-            sentPull = null;
-
-            if (p != null && !player.disableGrim && !player.compensatedEntities.self.isDead
-                    && player.gamemode != GameMode.SPECTATOR) {
-                Vector3dm pull = new Vector3dm(
-                        (p.minX + p.maxX) / 2,
-                        (p.minY + p.maxY) / 2,
-                        (p.minZ + p.maxZ) / 2);
-                Vector3dm total = player.clientVelocity.clone().add(pull);
-
-                int targetId = player.compensatedEntities.serverPlayerVehicle != null
-                        ? player.compensatedEntities.serverPlayerVehicle
-                        : player.entityID;
-
-                player.user.sendPacket(new WrapperPlayServerEntityVelocity(
-                        targetId, new Vector3d(total.getX(), total.getY(), total.getZ())));
-
-                double offset = fishingRodOffset;
-                fishingRodOffset = Double.MAX_VALUE;
-
-                if (player.wasLastPredictionCompleteChecked && offset != Double.MAX_VALUE) {
-                    final NoPush noPush = player.checkManager.getCheck(NoPush.class);
-                    double offsetToFlag = noPush != null ? noPush.offsetToFlag : 0.001;
-                    if (offset > offsetToFlag && noPush != null) {
-                        noPush.flagAndAlert(String.format("offset=%.6f", offset));
-                    }
-                }
-            } else {
-                fishingRodOffset = Double.MAX_VALUE;
-            }
-            return;
-        }
-
-        if (pendingPull == null) {
-            if (sentPull == null) {
-                fishingRodOffset = Double.MAX_VALUE;
-            }
-            return;
-        }
-
-        SimpleCollisionBox p = pendingPull;
-        pendingPull = null;
-
-        if (player.disableGrim || player.compensatedEntities.self.isDead
-                || player.gamemode == GameMode.SPECTATOR) {
+        if (fishingRodPullVector == null) {
             fishingRodOffset = Double.MAX_VALUE;
             return;
         }
 
         double offset = fishingRodOffset;
+        Vector3dm pull = fishingRodPullVector;
         fishingRodOffset = Double.MAX_VALUE;
+        fishingRodPullVector = null;
 
-        if (!player.wasLastPredictionCompleteChecked || offset == Double.MAX_VALUE) return;
+        if (offset == Double.MAX_VALUE || offset <= 0.001) return;
+
+        if (player.disableGrim || player.compensatedEntities.self.isDead
+                || player.gamemode == GameMode.SPECTATOR) return;
+
         final NoPush noPush = player.checkManager.getCheck(NoPush.class);
         double offsetToFlag = noPush != null ? noPush.offsetToFlag : 0.001;
-        if (offset <= offsetToFlag) return;
 
-        sentPull = p;
-        player.sendTransaction();
-        pendingPullTransaction = player.lastTransactionSent.get();
+        if (offset > offsetToFlag && noPush != null) {
+            noPush.flagAndAlert(String.format("offset=%.6f", offset));
+
+            Vector3dm simVel = player.clientVelocity.clone().add(pull);
+            Vector3dm collide = Collisions.collide(player, simVel.getX(), simVel.getY(), simVel.getZ());
+
+            Vector3d newPos = new Vector3d(
+                    player.getSetbackTeleportUtil().lastKnownGoodPosition.getPos().getX() + collide.getX(),
+                    player.getSetbackTeleportUtil().lastKnownGoodPosition.getPos().getY() + collide.getY(),
+                    player.getSetbackTeleportUtil().lastKnownGoodPosition.getPos().getZ() + collide.getZ()
+            );
+
+            player.getSetbackTeleportUtil().executeSimulatedSetback(newPos, simVel);
+        }
     }
 
     public SimpleCollisionBox getPlayerBox() {
@@ -374,33 +272,26 @@ public class UncertaintyHandler {
 
         double pointThree = newVectorPointThree || lastMovementWasUnknown003VectorReset ? threshold : 0;
 
-        // 0.91 * 0.6 * (offset * 2) = 0.03276 + 0.03 offset
         if (explicit003) {
             pointThree = 0.91 * 0.6 * (threshold * 2) + threshold;
         }
 
-        // (offset * 2) * 0.91 * 0.8 = max + 0.03 offset
         if (either003 && (influencedByBouncyBlock() || isSteppingOnHoney))
             pointThree = 0.91 * 0.8 * (threshold * 2) + threshold;
 
-        // (offset * 2) * 0.91 * 0.989 = max + 0.03 offset
         if (either003 && isSteppingOnIce)
             pointThree = 0.91 * 0.989 * (threshold * 2) + threshold;
 
-        // Reduce second tick uncertainty by minimum friction amount (if not velocity uncertainty)
         if (pointThree > threshold)
             pointThree *= 0.91 * 0.989;
 
-        // 0.06 * 0.91 = max + 0.03 offset
         if (either003 && (player.lastOnGround || player.isFlying))
             pointThree = 0.91 * (threshold * 2) + threshold;
 
-        // Friction while gliding is 0.99 horizontally
         if (either003 && (player.isGliding || player.wasGliding)) {
             pointThree = (0.99 * (threshold * 2)) + threshold;
         }
 
-        // Limiting the error at stuck speed
         if (either003 && !player.inVehicle() && player.stuckSpeedMultiplier.getX() < 0.99) {
             pointThree = Math.min(pointThree, threshold);
         }
@@ -413,20 +304,16 @@ public class UncertaintyHandler {
     }
 
     public double getVerticalOffset(VectorData data) {
-        // We don't know if the player was pressing jump or not
         if (player.uncertaintyHandler.wasSteppingOnBouncyBlock && (player.wasTouchingWater || player.wasTouchingLava))
             return 0.06;
 
-        // Not worth my time to fix this because checking flying generally sucks - if player was flying in last 2 ticks
         if ((lastFlyingTicks.hasOccurredSince(5)) && Math.abs(data.vector.getY()) < (4.5 * player.flySpeed - 0.25))
             return 0.06;
 
         double pointThree = player.getMovementThreshold();
-        // This swim hop could be 0.03-influenced movement
         if (data.isTrident())
             return pointThree * 2;
 
-        // Velocity resets velocity, so we only have to give 0.03 uncertainty rather than 0.06
         if (player.couldSkipTick && (data.isKnockback() || player.isClimbing) && !data.isZeroPointZeroThree())
             return pointThree;
 
@@ -436,7 +323,6 @@ public class UncertaintyHandler {
             }
         }
 
-        // Handle the player landing on this tick or the next tick
         if (wasZeroPointThreeVertically || player.uncertaintyHandler.onGroundUncertain || player.uncertaintyHandler.lastPacketWasGroundPacket)
             return pointThree;
 
@@ -448,13 +334,10 @@ public class UncertaintyHandler {
             offset -= 0.25;
         }
 
-        // This is a section where I hack around current issues with Grim itself...
         if (player.uncertaintyHandler.influencedByBouncyBlock() && (!player.isPointThree() || player.inVehicle())) {
             offset -= 0.03;
         }
-        // This is the end of that section.
 
-        // I can't figure out how the client exactly tracks boost time
         if (player.compensatedEntities.self.getRiding() instanceof PacketEntityRideable vehicle) {
             if (vehicle.currentBoostTime < vehicle.boostTimeMax + 20)
                 offset -= 0.01;

@@ -335,7 +335,20 @@ public class SetbackTeleportUtil extends TickCheck implements PostPredictionChec
         sendSetback(data);
     }
 
-    private void sendSetback(SetBackData data) {
+    public void executeSimulatedSetback(Vector3d position, Vector3dm velocity) {
+        if (isExempt()) return;
+        if (requiredSetBack == null) return;
+
+        SetBackData data = new SetBackData(
+                new TeleportData(position, player.yaw % 360, player.pitch % 360,
+                        new Vector3d(), new RelativeFlag(0b11000),
+                        player.lastTransactionSent.get(), 0, null),
+                player.yaw, player.pitch, velocity, player.inVehicle(), false
+        );
+        sendSetback(data);
+    }
+
+    public void sendSetback(SetBackData data) {
         isSendingSetback = true;
         Vector3d position = data.getTeleportData().getLocation();
 
