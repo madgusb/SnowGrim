@@ -94,6 +94,15 @@ What makes Grim stand out against other anticheats?
     * Blocks that do not exist in the client's version use ViaVersion's replacement block
     * Block data that cannot be translated to previous versions is replaced correctly
     * All vanilla collision boxes have been implemented
+    * (SnowGrim) Many flaws have been corrected, and additional material has been written.
+
+### Upgraded Packer Order checks and cooldown & invalid checks.
+
+### S -> C Spoof data that the client does not need at the moment. (HP and more)
+
+### In air movement on tick ignore (AirStuck check)
+
+### Aim checks (GCD and etc.)
 
 ### Fully asynchronous and multithreaded design
 
