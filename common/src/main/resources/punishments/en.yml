@@ -20,12 +20,9 @@ Punishments:
             - "Simulation"
             - "GroundSpoof"
             - "TimerLimit"
-            - "Weboffset"
             - "Offset"
             - "NoFall"
             - "Phase"
-            - "FlightB"
-            - "ElytraJ"
         commands:
             - "10:10 [alert]"
             - "20:20 [log]"
@@ -46,30 +43,35 @@ Punishments:
         remove-violations-after: 300
         checks:
             - "NoSlow"
-            - "NoWeb"
-            - "NoPush"
-            - "AirStuck"
-            - "Blink"
         commands:
             - "5:5 [alert]"
             - "10:10 [log]"
             - "20:10 [webhook]"
             - "20:10 [proxy]"
-    Flight:
+    AirStuck:
         remove-violations-after: 300
         checks:
-            - "Flight"
-            - "!FlightB"
+            - "AirStuck"
         commands:
-            - "5:5 [alert]"
-            - "10:10 [log]"
+            - "10:10 [alert]"
+            - "20:20 [log]"
             - "20:10 [webhook]"
             - "20:10 [proxy]"
+    NoAction:
+        remove-violations-after: 300
+        checks:
+            - "NoPush"
+            - "NoServer"
+            - "NoSwing"
+        commands:
+            - "1:1 [alert]"
+            - "5:5 [log]"
+            - "10:5 [webhook]"
+            - "10:5 [proxy]"
     Elytra:
         remove-violations-after: 300
         checks:
             - "Elytra"
-            - "!ElytraJ"
         commands:
             - "5:5 [alert]"
             - "10:10 [log]"
@@ -100,23 +102,11 @@ Punishments:
         checks:
             - "Sprint"
             - "!SprintI"
-            - "!SprintH"
         commands:
             - "5:5 [alert]"
             - "10:10 [log]"
             - "20:10 [webhook]"
             - "20:10 [proxy]"
-
-    # Stuck / Зависание в воздухе
-    AirStuck:
-        remove-violations-after: 200
-        checks:
-            - "AirStuck"
-        commands:
-            - "1:1 [alert]"
-            - "5:5 [log]"
-            - "10:5 [webhook]"
-            - "10:5 [proxy]"
 
     # Chat / Чат
     Chat:
@@ -134,7 +124,7 @@ Punishments:
         checks:
             - "ChatD"
         commands:
-            - "1:1 [alert]"
+            - "5:3 [alert]"
             - "5:5 [log]"
             - "10:5 [webhook]"
             - "10:5 [proxy]"
@@ -145,8 +135,6 @@ Punishments:
         checks:
             - "Inventory"
             - "!InventoryD"
-            - "!InventoryI"
-            - "!InventoryH"
         commands:
             - "5:5 [alert]"
             - "10:10 [log]"
@@ -161,33 +149,6 @@ Punishments:
             - "10:10 [log]"
             - "20:10 [webhook]"
             - "20:10 [proxy]"
-    FastClick:
-        remove-violations-after: 200
-        checks:
-            - "InventoryI"
-        commands:
-            - "5:5 [alert]"
-            - "10:10 [log]"
-            - "20:10 [webhook]"
-            - "20:10 [proxy]"
-    FastClose:
-        remove-violations-after: 200
-        checks:
-            - "InventoryH"
-        commands:
-            - "5:5 [alert]"
-            - "10:10 [log]"
-            - "20:10 [webhook]"
-            - "20:10 [proxy]"
-    ShieldInventory:
-        remove-violations-after: 200
-        checks:
-            - "BadPacketsAB"
-        commands:
-            - "5:5 [alert]"
-            - "10:10 [log]"
-            - "20:10 [webhook]"
-            - "20:10 [proxy]"
 
     # Combat / ПвП
     Aura:
@@ -195,7 +156,7 @@ Punishments:
         checks:
             - "Aura"
         commands:
-            - "1:1 [alert]"
+            - "3:3 [alert]"
             - "5:5 [log]"
             - "10:5 [webhook]"
             - "10:5 [proxy]"
@@ -204,7 +165,7 @@ Punishments:
         checks:
             - "Reach"
         commands:
-            - "1:1 [alert]"
+            - "5:3 [alert]"
             - "5:5 [log]"
             - "10:5 [webhook]"
             - "10:5 [proxy]"
@@ -213,7 +174,7 @@ Punishments:
         checks:
             - "HitBoxes"
         commands:
-            - "1:1 [alert]"
+            - "5:3 [alert]"
             - "5:5 [log]"
             - "10:5 [webhook]"
             - "10:5 [proxy]"
@@ -222,7 +183,7 @@ Punishments:
         checks:
             - "WallHit"
         commands:
-            - "1:1 [alert]"
+            - "5:3 [alert]"
             - "5:5 [log]"
             - "10:5 [webhook]"
             - "10:5 [proxy]"
@@ -258,7 +219,7 @@ Punishments:
         checks:
             - "MultiActionsA"
         commands:
-            - "1:1 [alert]"
+            - "5:3 [alert]"
             - "5:5 [log]"
             - "10:5 [webhook]"
             - "10:5 [proxy]"
@@ -267,7 +228,7 @@ Punishments:
         checks:
             - "PacketOrderB"
         commands:
-            - "1:1 [alert]"
+            - "5:3 [alert]"
             - "5:5 [log]"
             - "10:5 [webhook]"
             - "10:5 [proxy]"
@@ -277,16 +238,7 @@ Punishments:
             - "BadPacketsX"
             - "SprintI"
         commands:
-            - "1:1 [alert]"
-            - "5:5 [log]"
-            - "10:5 [webhook]"
-            - "10:5 [proxy]"
-    SprintAuraLegit:
-        remove-violations-after: 300
-        checks:
-            - "SprintH"
-        commands:
-            - "1:1 [alert]"
+            - "5:3 [alert]"
             - "5:5 [log]"
             - "10:5 [webhook]"
             - "10:5 [proxy]"
@@ -295,58 +247,9 @@ Punishments:
         remove-violations-after: 300
         checks:
             - "Aim"
-            - "!AimB"
-            - "!AimStatic"
-            - "!AimRepeat"
-            - "!AimSnap"
-            - "!AimAssist"
         commands:
-            - "1:1 [alert]"
-            - "5:5 [log]"
-            - "10:5 [webhook]"
-            - "10:5 [proxy]"
-    AimAssist:
-        remove-violations-after: 300
-        checks:
-            - "AimAssist"
-        commands:
-            - "1:1 [alert]"
-            - "5:5 [log]"
-            - "10:5 [webhook]"
-            - "10:5 [proxy]"
-    AimSens:
-        remove-violations-after: 300
-        checks:
-            - "AimB"
-        commands:
-            - "1:1 [alert]"
-            - "5:5 [log]"
-            - "10:5 [webhook]"
-            - "10:5 [proxy]"
-    AimStatic:
-        remove-violations-after: 300
-        checks:
-            - "AimStatic"
-        commands:
-            - "1:1 [alert]"
-            - "5:5 [log]"
-            - "10:5 [webhook]"
-            - "10:5 [proxy]"
-    AimRepeat:
-        remove-violations-after: 300
-        checks:
-            - "AimRepeat"
-        commands:
-            - "1:1 [alert]"
-            - "5:5 [log]"
-            - "10:5 [webhook]"
-            - "10:5 [proxy]"
-    AimSnap:
-        remove-violations-after: 300
-        checks:
-            - "AimSnap"
-        commands:
-            - "1:1 [alert]"
+            #- "20:20 [punish] tempban %player% 50d &cИспользование читов --sender=&6RWAC -s"
+            - "2:2 [alert]"
             - "5:5 [log]"
             - "10:5 [webhook]"
             - "10:5 [proxy]"
@@ -384,17 +287,6 @@ Punishments:
             - "!BadPacketsA"
             - "!BadPacketsX"
             - "!BadPacketsL"
-            - "!BadPacketsAB"
-            - "!BadPacketsAA"
-        commands:
-            - "5:5 [alert]"
-            - "10:10 [log]"
-            - "20:10 [webhook]"
-            - "20:10 [proxy]"
-    DoubleUse:
-        remove-violations-after: 200
-        checks:
-            - "BadPacketsAA"
         commands:
             - "5:5 [alert]"
             - "10:10 [log]"
@@ -405,7 +297,7 @@ Punishments:
         checks:
             - "BadPacketsA"
         commands:
-            - "1:1 [alert]"
+            - "5:3 [alert]"
             - "5:5 [log]"
             - "10:5 [webhook]"
             - "10:5 [proxy]"

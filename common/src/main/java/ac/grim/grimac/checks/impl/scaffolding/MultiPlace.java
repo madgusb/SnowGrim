@@ -6,6 +6,7 @@ import ac.grim.grimac.player.GrimPlayer;
 import ac.grim.grimac.utils.anticheat.MessageUtil;
 import ac.grim.grimac.utils.anticheat.update.BlockPlace;
 import ac.grim.grimac.utils.anticheat.update.PredictionComplete;
+import ac.grim.grimac.utils.item.GrimTags;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.player.GameMode;
 import com.github.retrooper.packetevents.protocol.world.BlockFace;
@@ -46,10 +47,12 @@ public class MultiPlace extends BlockPlaceCheck {
             }
         }
 
-        lastFace = face;
-        lastCursor = cursor;
-        lastPos = pos;
-        hasPlaced = true;
+        if (GrimTags.isPlaceable(place.itemStack.getType())) {
+            lastFace = face;
+            lastCursor = cursor;
+            lastPos = pos;
+            hasPlaced = true;
+        }
     }
 
     @Override

@@ -43,9 +43,8 @@ public class AutoRespawn extends Check implements PacketCheck {
         if (event.getPacketType() == PacketType.Play.Client.CLIENT_STATUS) {
             WrapperPlayClientClientStatus status = new WrapperPlayClientClientStatus(event);
 
-            // в майнкрафте блокировка стоит на 20 тиков, но CLIENT_TICK_END отправляется после разблокировки.
             if (status.getAction() == WrapperPlayClientClientStatus.Action.PERFORM_RESPAWN) {
-                if (enableButtonsTimer < 19 && flagAndAlert("ticks=" + enableButtonsTimer)) {
+                if (enableButtonsTimer < 20 && flagAndAlert("ticks=" + enableButtonsTimer)) {
                     event.setCancelled(true);
                 }
             }

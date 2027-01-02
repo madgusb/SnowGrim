@@ -43,7 +43,6 @@ Punishments:
         remove-violations-after: 300
         checks:
             - "NoSlow"
-            - "NoWeb"
         commands:
             - "5:5 [alert]"
             - "10:10 [log]"
@@ -58,19 +57,12 @@ Punishments:
             - "20:20 [log]"
             - "20:10 [webhook]"
             - "20:10 [proxy]"
-    Blink:
-        remove-violations-after: 300
-        checks:
-            - "Blink"
-        commands:
-            - "5:5 [alert]"
-            - "10:10 [log]"
-            - "20:10 [webhook]"
-            - "20:10 [proxy]"
-    NoPush:
+    NoAction:
         remove-violations-after: 300
         checks:
             - "NoPush"
+            - "NoServer"
+            - "NoSwing"
         commands:
             - "1:1 [alert]"
             - "5:5 [log]"
@@ -132,7 +124,7 @@ Punishments:
         checks:
             - "ChatD"
         commands:
-            - "1:1 [alert]"
+            - "5:3 [alert]"
             - "5:5 [log]"
             - "10:5 [webhook]"
             - "10:5 [proxy]"
@@ -157,15 +149,6 @@ Punishments:
             - "10:10 [log]"
             - "20:10 [webhook]"
             - "20:10 [proxy]"
-    ShieldInventory:
-        remove-violations-after: 200
-        checks:
-            - "BadPacketsAB"
-        commands:
-            - "5:5 [alert]"
-            - "10:10 [log]"
-            - "20:10 [webhook]"
-            - "20:10 [proxy]"
 
     # Combat / ПвП
     Aura:
@@ -173,7 +156,7 @@ Punishments:
         checks:
             - "Aura"
         commands:
-            - "1:1 [alert]"
+            - "3:3 [alert]"
             - "5:5 [log]"
             - "10:5 [webhook]"
             - "10:5 [proxy]"
@@ -182,7 +165,7 @@ Punishments:
         checks:
             - "Reach"
         commands:
-            - "1:1 [alert]"
+            - "5:3 [alert]"
             - "5:5 [log]"
             - "10:5 [webhook]"
             - "10:5 [proxy]"
@@ -191,7 +174,7 @@ Punishments:
         checks:
             - "HitBoxes"
         commands:
-            - "1:1 [alert]"
+            - "5:3 [alert]"
             - "5:5 [log]"
             - "10:5 [webhook]"
             - "10:5 [proxy]"
@@ -200,7 +183,7 @@ Punishments:
         checks:
             - "WallHit"
         commands:
-            - "1:1 [alert]"
+            - "5:3 [alert]"
             - "5:5 [log]"
             - "10:5 [webhook]"
             - "10:5 [proxy]"
@@ -236,7 +219,7 @@ Punishments:
         checks:
             - "MultiActionsA"
         commands:
-            - "1:1 [alert]"
+            - "5:3 [alert]"
             - "5:5 [log]"
             - "10:5 [webhook]"
             - "10:5 [proxy]"
@@ -245,7 +228,7 @@ Punishments:
         checks:
             - "PacketOrderB"
         commands:
-            - "1:1 [alert]"
+            - "5:3 [alert]"
             - "5:5 [log]"
             - "10:5 [webhook]"
             - "10:5 [proxy]"
@@ -255,7 +238,7 @@ Punishments:
             - "BadPacketsX"
             - "SprintI"
         commands:
-            - "1:1 [alert]"
+            - "5:3 [alert]"
             - "5:5 [log]"
             - "10:5 [webhook]"
             - "10:5 [proxy]"
@@ -264,28 +247,9 @@ Punishments:
         remove-violations-after: 300
         checks:
             - "Aim"
-            - "!AimB"
-            - "!AimSnap"
         commands:
-            - "1:1 [alert]"
-            - "5:5 [log]"
-            - "10:5 [webhook]"
-            - "10:5 [proxy]"
-    AimSens:
-        remove-violations-after: 300
-        checks:
-            - "AimB"
-        commands:
-            - "1:1 [alert]"
-            - "5:5 [log]"
-            - "10:5 [webhook]"
-            - "10:5 [proxy]"
-    AimSnap:
-        remove-violations-after: 300
-        checks:
-            - "AimSnap"
-        commands:
-            - "1:1 [alert]"
+            #- "20:20 [punish] tempban %player% 50d &cИспользование читов --sender=&6RWAC -s"
+            - "2:2 [alert]"
             - "5:5 [log]"
             - "10:5 [webhook]"
             - "10:5 [proxy]"
@@ -333,7 +297,7 @@ Punishments:
         checks:
             - "BadPacketsA"
         commands:
-            - "1:1 [alert]"
+            - "5:3 [alert]"
             - "5:5 [log]"
             - "10:5 [webhook]"
             - "10:5 [proxy]"

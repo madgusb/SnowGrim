@@ -171,17 +171,11 @@ public class CheckManager {
                 //.put(NoInteract.class, new NoInteract(player))
                 //.put(NoPushA.class, new NoPushA(player))
                 //.put(InventoryY.class, new InventoryY(player))
+                .put(NoSwing.class, new NoSwing(player))
                 .put(AuraPoint.class, new AuraPoint(player))
                 .put(NpcAura.class, new NpcAura(player))
                 .put(NpcPacketListener.class, new NpcPacketListener(player))
-                .put(SetBackTimeListener.class, new SetBackTimeListener(player)) // Must be last class otherwise we can't check while blocking packets
                 .put(SetbackBlocker.class, new SetbackBlocker(player)) // Must be last class otherwise we can't check while blocking packets
-
-                //.put(UtilA.class, new UtilA(player))
-                //.put(Esp.class, new Esp(player))
-
-                //.put(LanguageDetector.class, new LanguageDetector(player))
-
                 .build();
 
         positionChecks = new ImmutableClassToInstanceMap.Builder<PositionCheck>()
@@ -223,16 +217,11 @@ public class CheckManager {
                 .put(DebugHandler.class, new DebugHandler(player))
                 .put(BadPacketsX.class, new BadPacketsX(player))
                 .put(NoSlow.class, new NoSlow(player))
-                //.put(NoWeb.class, new NoWeb(player))
                 .put(NoPush.class, new NoPush(player))
-                //.put(FlightOffset.class, new FlightOffset(player))
                 .put(ElytraOffset.class, new ElytraOffset(player))
                 .put(FlyingOffset.class, new FlyingOffset(player))
-                //.put(ShulkerOffset.class, new ShulkerOffset(player))
-                //.put(FlyingOffset.class,new FlyingOffset(player))
                 //.put(ElytraN.class,new ElytraN(player))
                 //.put(ElytraO.class,new ElytraO(player))
-//                .put(SimulationB.class, new SimulationB(player))
                 .put(SprintB.class, new SprintB(player))
                 .put(SprintC.class, new SprintC(player))
                 .put(SprintD.class, new SprintD(player))
@@ -254,6 +243,7 @@ public class CheckManager {
                 .put(ElytraP.class,new ElytraP(player))
                 .put(InventoryD.class, new InventoryD(player))
                 .put(SetbackTeleportUtil.class, new SetbackTeleportUtil(player)) // Avoid teleporting to new position, update safe pos last
+                .put(SetBackTimeListener.class, new SetBackTimeListener(player))
                 .put(CompensatedFireworks.class, player.fireworks)
                 .put(SneakingEstimator.class, new SneakingEstimator(player))
                 .put(LastInstanceManager.class, player.lastInstanceManager)
