@@ -81,6 +81,7 @@ public class GrimVersion implements BuildableCommand {
             // Using old JsonParser method, as old versions of Gson don't include the static one
             JsonObject object = new JsonParser().parse(response.body()).getAsJsonObject();
             String downloadPage = getJsonString(object, "download_page", "Unknown");
+            String supportPage = "https://dsc.gg/lmvdev";
             String latest = getJsonString(object, "latest_version", "Unknown");
             @Nullable String warning = getJsonString(object, "warning", null);
             // allow status to be overridden if provided
@@ -103,6 +104,10 @@ public class GrimVersion implements BuildableCommand {
                         .append(Component.text(" is available to be downloaded here: ").color(NamedTextColor.GRAY))
                         .append(Component.text(downloadPage).color(NamedTextColor.GRAY).decorate(TextDecoration.UNDERLINED)
                                 .clickEvent(ClickEvent.openUrl(downloadPage)))
+                        .append(Component.text("is a official Grim, not SnowGrim!").color(NamedTextColor.RED))
+                        .append(Component.text("Discord where you can find the current GitHub for SnowGrim: ").color(NamedTextColor.GRAY))
+                        .append(Component.text(supportPage).color(NamedTextColor.GRAY).decorate(TextDecoration.UNDERLINED)
+                                .clickEvent(ClickEvent.openUrl(supportPage)))
                         .build();
                 case UNKNOWN ->
                         Component.text("You are using an unknown GrimAC version.").color(NamedTextColor.RED);
