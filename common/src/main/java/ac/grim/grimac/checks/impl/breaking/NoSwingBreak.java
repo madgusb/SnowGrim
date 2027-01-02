@@ -27,8 +27,6 @@ public class NoSwingBreak extends Check implements BlockBreakCheck {
             sentBreak = true;
         }
 
-        if (player.getClientVersion().isOlderThan(ClientVersion.V_1_21_2)) return;
-
         if (blockBreak.action == DiggingAction.START_DIGGING) {
             digging = BlockBreakSpeed.getBlockDamage(player, blockBreak.block) < 1;
         } else if (blockBreak.action == DiggingAction.CANCELLED_DIGGING

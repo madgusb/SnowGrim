@@ -63,6 +63,7 @@ Punishments:
             - "NoPush"
             - "NoServer"
             - "NoSwing"
+            - "!Break"
         commands:
             - "1:1 [alert]"
             - "5:5 [log]"

@@ -13,8 +13,6 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPl
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Collections;
-
 @CheckData(name = "AirStuck", setback = 10, description = "The player responds to transactions, but they remain in limbo", experimental = true)
 public class AirStuck extends TickCheck implements PacketCheck {
     @Getter
