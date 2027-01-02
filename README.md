@@ -1,5 +1,5 @@
 <div align="center">
- <h1>GrimAC</h1>
+ <h1>SnowGrim | GrimAC fork</h1>
 
  <div>
   <a href="https://github.com/GrimAnticheat/Grim/actions/workflows/gradle-publish.yml">
@@ -37,7 +37,7 @@ A premium version is planned, which will offer additional subscription-based pai
 
 - For documentation and examples visit the [Wiki](https://github.com/GrimAnticheat/Grim/wiki).
 - For answers to commonly asked questions visit the [FAQ](https://github.com/GrimAnticheat/Grim/wiki/FAQ).
-- For community support and project discussion join our [Discord](https://discord.grim.ac).
+- For community support and project discussion join our Discord [SnowGrim](https://dsc.gg/lmvdev) | [Grim](https://discord.grim.ac).
 
 
 ## Pull Requests
@@ -67,7 +67,7 @@ information.
 
 ## For the time being, only Bukkit is supported.
 
-1. `git clone https://github.com/KlovyEuV2/SnowGrim.git`
+1. `git clone https://github.com/madgusb/SnowGrim.git`
 2. `cd SnowGrim`
 3. `./gradlew :bukkit:patchJar`
 4. The final jars will compile into the `<platform>/build/libs` folders
